@@ -10,7 +10,9 @@ import MemberFormModal from "@/Components/Admin/Members/MemberFormModal";
 
 export default function MembersIndex({
     members = [],
-    currentUserRole = "admin",
+    currentUserRole = "member",
+    canAssignRoles = false,
+    assignableRoles = [],
     availableRoles = [],
 }) {
     const [search, setSearch] = useState("");
@@ -26,7 +28,8 @@ export default function MembersIndex({
     const [deleting, setDeleting] = useState(false);
     const detailRef = useRef(null);
 
-    const isSuperAdmin = currentUserRole === "superadmin";
+    const canManageRoleAssignment =
+        Boolean(canAssignRoles) || currentUserRole === "superadmin";
 
     const form = useForm({
         name: "",
@@ -240,7 +243,8 @@ export default function MembersIndex({
             <MemberFormModal
                 open={modalOpen}
                 editingMember={editingMember}
-                isSuperAdmin={isSuperAdmin}
+                canAssignRoles={canManageRoleAssignment}
+                assignableRoles={assignableRoles}
                 availableRoles={availableRoles}
                 form={form}
                 onClose={() => setModalOpen(false)}

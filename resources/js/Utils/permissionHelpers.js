@@ -15,7 +15,8 @@ export function togglePermissionList(current = [], permName) {
 
 export function hasUserPermission(user, permission) {
     if (!user) return false;
-    if (user.role === "superadmin") return true;
+    const roles = Array.isArray(user.role_names) ? user.role_names : [];
+    if (roles.includes("superadmin") || user.role === "superadmin") return true;
     const perms = Array.isArray(user.permission_names)
         ? user.permission_names
         : [];

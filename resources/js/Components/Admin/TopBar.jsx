@@ -68,7 +68,8 @@ export default function TopBar({
         };
     }, []);
 
-    const roleMeta = user ? getRoleConfig(user?.role) : null;
+    const primaryRole = user?.role_names?.[0] || user?.role;
+    const roleMeta = user ? getRoleConfig(primaryRole) : null;
 
     const handleMarkAllAsRead = () => {
         router.put(
@@ -388,7 +389,7 @@ export default function TopBar({
                                             {roleMeta && (
                                                 <span
                                                     title={roleMeta.label}
-                                                    data-role={user?.role}
+                                                    data-role={primaryRole}
                                                     className={`admin-role-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border shrink-0 ${roleMeta.badgeClass}`}
                                                 >
                                                     <HiOutlineShieldCheck className="w-3 h-3" />

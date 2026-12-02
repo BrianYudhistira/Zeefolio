@@ -10,16 +10,52 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionService
 {
-    public const CACHE_KEY = 'zeefolio_spatie_rbac_initialized_v2';
+    public const CACHE_KEY = 'zeefolio_spatie_rbac_initialized_v3';
+
+    public static function superAdminRole(): string
+    {
+        return (string) config('permission.superadmin_role', 'superadmin');
+    }
+
+    public static function defaultRole(): string
+    {
+        return (string) config('permission.default_role', 'member');
+    }
 
     /**
-     * System-protected core roles that cannot be deleted or renamed.
+     * Core system roles that cannot be renamed or deleted.
+     *
+     * @return array<int, string>
      */
-    public const SYSTEM_ROLES = [
-        User::ROLE_SUPERADMIN,
-        User::ROLE_ADMIN,
-        User::ROLE_MEMBER,
-    ];
+    public static function systemRoles(): array
+    {
+        return array_values(array_unique([
+            self::superAdminRole(),
+            self::defaultRole(),
+        ]));
+    }
+
+    public static function isSuperAdmin(User $user): bool
+    {
+        try {
+            return $user->hasRole(self::superAdminRole());
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    public static function primaryRoleName(User $user): string
+    {
+        if ($user->relationLoaded('roles')) {
+            return $user->roles->first()?->name ?? self::defaultRole();
+        }
+
+        try {
+            return $user->getRoleNames()->first() ?? self::defaultRole();
+        } catch (\Throwable) {
+            return self::defaultRole();
+        }
+    }
 
     /**
      * Default permissions grouped by module.
@@ -157,17 +193,17 @@ class RolePermissionService
         }
 
         $superAdminRole = Role::firstOrCreate(
-            ['name' => User::ROLE_SUPERADMIN, 'guard_name' => 'web'],
+            ['name' => self::superAdminRole(), 'guard_name' => 'web'],
             ['description' => 'Full platform access, role & permission management, and system administration.']
         );
 
         $adminRole = Role::firstOrCreate(
-            ['name' => User::ROLE_ADMIN, 'guard_name' => 'web'],
+            ['name' => 'admin', 'guard_name' => 'web'],
             ['description' => 'Manage member accounts, member portfolios, global skills, and categories.']
         );
 
         $memberRole = Role::firstOrCreate(
-            ['name' => User::ROLE_MEMBER, 'guard_name' => 'web'],
+            ['name' => self::defaultRole(), 'guard_name' => 'web'],
             ['description' => 'Standard member role to manage personal portfolio content.']
         );
 
@@ -220,22 +256,10 @@ class RolePermissionService
 
     public function syncExistingUsers(): void
     {
-        User::where('role', 'user')->update(['role' => User::ROLE_MEMBER]);
+        $usersWithoutRoles = User::doesntHave('roles')->get();
 
-        $existingRoles = Role::where('guard_name', 'web')->pluck('id', 'name')->all();
-        $users = User::with('roles')->get();
-
-        foreach ($users as $user) {
-            $roleName = $user->role ?: User::ROLE_MEMBER;
-
-            if (! isset($existingRoles[$roleName])) {
-                $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
-                $existingRoles[$roleName] = $role->id;
-            }
-
-            if ($user->roles->isEmpty() || ! $user->roles->contains('name', $roleName)) {
-                $user->syncRoles([$roleName]);
-            }
+        foreach ($usersWithoutRoles as $user) {
+            $user->assignRole(self::defaultRole());
         }
     }
 }

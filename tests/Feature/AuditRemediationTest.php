@@ -26,8 +26,8 @@ test('SEC-01: unowned existing_images paths in project showcases are ignored and
     $victimFile = 'portfolios/cvs/victim_cv.pdf';
     Storage::disk('public')->put($victimFile, 'confidential-cv-content');
 
-    $attacker = User::factory()->create(['role' => User::ROLE_MEMBER]);
-    $attacker->syncUserRole(User::ROLE_MEMBER);
+    $attacker = User::factory()->create();
+    $attacker->syncRoles([RolePermissionService::defaultRole()]);
     $portfolio = app(PortfolioService::class)->createDefaultPortfolio($attacker);
 
     // Attacker creates a project attempting to inject $victimFile into existing_images
@@ -57,8 +57,8 @@ test('SEC-01: unowned existing_images paths in project showcases are ignored and
 });
 
 test('SEC-02: visiting admin members index does not execute DummyMemberPortfolioSeeder in runtime', function () {
-    $superadmin = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
-    $superadmin->syncUserRole(User::ROLE_SUPERADMIN);
+    $superadmin = User::factory()->create();
+    $superadmin->syncRoles([RolePermissionService::superAdminRole()]);
 
     $this->actingAs($superadmin)
         ->get('/admin/members')
@@ -71,10 +71,9 @@ test('SEC-02: visiting admin members index does not execute DummyMemberPortfolio
 
 test('SEC-03: banned user with an active session is immediately logged out on next request', function () {
     $user = User::factory()->create([
-        'role' => User::ROLE_MEMBER,
         'status' => 'banned',
     ]);
-    $user->syncUserRole(User::ROLE_MEMBER);
+    $user->syncRoles([RolePermissionService::defaultRole()]);
 
     $this->actingAs($user)
         ->get('/admin/dashboard')
@@ -93,20 +92,22 @@ test('SEC-04: first registered user is assigned member role and not auto-promote
     ])->assertRedirect('/admin/dashboard');
 
     $user = User::where('email', 'first@example.com')->firstOrFail();
-    expect($user->role)->toBe(User::ROLE_MEMBER);
-    expect($user->isSuperAdmin())->toBeFalse();
+    expect($user->hasRole(RolePermissionService::defaultRole()))->toBeTrue();
+    expect(RolePermissionService::primaryRoleName($user))->toBe(RolePermissionService::defaultRole());
+    expect(RolePermissionService::isSuperAdmin($user))->toBeFalse();
 });
 
 test('SEC-05: member cannot attach another users private custom tech stack or edit it via settings', function () {
-    $owner = User::factory()->create(['role' => User::ROLE_MEMBER]);
+    $owner = User::factory()->create();
+    $owner->syncRoles([RolePermissionService::defaultRole()]);
     $privateStack = TechStack::create([
         'name' => 'SecretInternalTool',
         'user_id' => $owner->id,
         'is_global' => false,
     ]);
 
-    $otherUser = User::factory()->create(['role' => User::ROLE_MEMBER]);
-    $otherUser->syncUserRole(User::ROLE_MEMBER);
+    $otherUser = User::factory()->create();
+    $otherUser->syncRoles([RolePermissionService::defaultRole()]);
     app(PortfolioService::class)->createDefaultPortfolio($otherUser);
 
     $this->actingAs($otherUser)
@@ -118,8 +119,8 @@ test('SEC-05: member cannot attach another users private custom tech stack or ed
         ->assertSessionHasErrors('tech_stack_ids.0');
 
     // Admin with settings.manage cannot hijack a private custom skill via updateGlobalSkill
-    $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-    $admin->syncUserRole(User::ROLE_ADMIN);
+    $admin = User::factory()->create();
+    $admin->syncRoles(['admin']);
 
     $this->actingAs($admin)
         ->put("/admin/settings/global-skills/{$privateStack->id}", [
@@ -131,8 +132,8 @@ test('SEC-05: member cannot attach another users private custom tech stack or ed
 test('SEC-06 & SEC-07: HomeController rejects SVG logo upload and javascript URI social links', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
-    $user->syncUserRole(User::ROLE_MEMBER);
+    $user = User::factory()->create();
+    $user->syncRoles([RolePermissionService::defaultRole()]);
     app(PortfolioService::class)->createDefaultPortfolio($user);
 
     $svgFile = UploadedFile::fake()->create('evil.svg', 10, 'image/svg+xml');
@@ -164,7 +165,8 @@ test('SEC-10 & PERF-11: contact form queues email and enforces rate limiting', f
 });
 
 test('SEC-13: inactive projects are hidden from public portfolio endpoints', function () {
-    $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
+    $user = User::factory()->create();
+    $user->syncRoles([RolePermissionService::defaultRole()]);
     $portfolio = app(PortfolioService::class)->createDefaultPortfolio($user);
 
     $activeProject = $portfolio->projects()->create([
@@ -200,7 +202,8 @@ test('SEC-14: standard security headers are attached to web responses', function
 });
 
 test('PERF-03: prefetch requests do not record portfolio views and duplicate views are deduplicated', function () {
-    $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
+    $user = User::factory()->create();
+    $user->syncRoles([RolePermissionService::defaultRole()]);
     $portfolio = app(PortfolioService::class)->createDefaultPortfolio($user);
 
     // Prefetch request should be ignored
@@ -219,10 +222,11 @@ test('PERF-03: prefetch requests do not record portfolio views and duplicate vie
 });
 
 test('PERF-09: promoting a custom skill bumps catalog version without flushing unrelated cache keys', function () {
-    $admin = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
-    $admin->syncUserRole(User::ROLE_SUPERADMIN);
+    $admin = User::factory()->create();
+    $admin->syncRoles([RolePermissionService::superAdminRole()]);
 
-    $member = User::factory()->create(['role' => User::ROLE_MEMBER]);
+    $member = User::factory()->create();
+    $member->syncRoles([RolePermissionService::defaultRole()]);
     $customSkill = TechStack::create([
         'name' => 'CustomFramework',
         'user_id' => $member->id,
@@ -243,8 +247,8 @@ test('PERF-09: promoting a custom skill bumps catalog version without flushing u
 test('PERF-14: updating a project without a new cover image preserves clean image_path without double encoding', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
-    $user->syncUserRole(User::ROLE_MEMBER);
+    $user = User::factory()->create();
+    $user->syncRoles([RolePermissionService::defaultRole()]);
     $portfolio = app(PortfolioService::class)->createDefaultPortfolio($user);
 
     $coverFile = UploadedFile::fake()->image('cover.png', 400, 300);

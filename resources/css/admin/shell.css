@@ -1,4 +1,4 @@
-﻿/* ZeeFolio Admin Shell, Sidebar, TopBar, Notifications, Toast & Auth */
+/* ZeeFolio Admin Shell, Sidebar, TopBar, Notifications, Toast & Auth */
 /* Rounded Inset Main Frame */
 .admin-theme .admin-main-frame {
     background-color: var(--bg);
@@ -91,30 +91,64 @@
     color: var(--orange-text);
 }
 
+.admin-theme .admin-sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.admin-theme .admin-sidebar-nav:hover {
+    scrollbar-color: color-mix(in srgb, var(--border-strong) 80%, transparent) transparent;
+}
+
+.admin-theme .admin-sidebar-nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.admin-theme .admin-sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-theme .admin-sidebar-nav::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 9999px;
+}
+
+.admin-theme .admin-sidebar-nav:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--border-strong) 80%, transparent);
+}
+
 .admin-theme .admin-sidebar-footer {
-    border-color: color-mix(in srgb, var(--border) 70%, transparent);
+    border-color: color-mix(in srgb, var(--border) 60%, transparent);
 }
 
 .admin-theme .admin-sidebar-live {
-    background-color: var(--surface);
-    border-color: var(--border);
+    background: linear-gradient(180deg, rgba(30, 30, 36, 0.58) 0%, rgba(22, 22, 27, 0.74) 100%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+    backdrop-filter: blur(14px) saturate(145%);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 10px rgba(0, 0, 0, 0.18);
 }
 
 .admin-theme .admin-sidebar-live:hover {
-    background-color: var(--surface-elevated);
-    border-color: var(--border-strong);
+    background: linear-gradient(180deg, rgba(40, 40, 48, 0.72) 0%, rgba(28, 28, 34, 0.84) 100%);
+    border-color: color-mix(in srgb, var(--orange) 42%, rgba(255, 255, 255, 0.14));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.26);
 }
 
-.admin-theme .admin-sidebar-live-icon-active {
-    background-color: color-mix(in srgb, var(--emerald) 14%, transparent);
-    border-color: color-mix(in srgb, var(--emerald) 28%, transparent);
-    color: var(--emerald);
-}
-
-.admin-theme .admin-sidebar-live-icon-draft {
-    background-color: var(--surface-elevated);
-    border-color: var(--border);
+.admin-theme .admin-sidebar-live-icon {
     color: var(--text-muted);
+}
+
+.admin-theme .admin-sidebar-live:hover .admin-sidebar-live-icon {
+    color: var(--text);
+}
+
+.admin-theme .admin-sidebar-live-status[data-active="true"] {
+    color: var(--success);
+}
+
+.admin-theme .admin-sidebar-live-status[data-active="false"] {
+    color: var(--amber);
 }
 
 /* Seamless TopBar */

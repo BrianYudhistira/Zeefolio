@@ -20,7 +20,7 @@ export default function ProjectCardItem({
     const showcaseCount = project.images?.length || 0;
 
     return (
-        <div className="admin-card admin-item-card rounded-xl border p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="admin-card admin-item-card rounded-xl border px-3.5 pt-3.5 pb-2 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
             <div className="flex items-start gap-3 sm:gap-4 min-w-0">
                 <div className="w-14 h-10 sm:w-16 sm:h-12 rounded-lg bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
                     {project.image_url ? (
@@ -95,7 +95,7 @@ export default function ProjectCardItem({
                 </div>
             </div>
 
-            <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-zinc-800/60">
+            <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800/60">
                 <button
                     type="button"
                     onClick={() => onEdit(project, "showcase")}

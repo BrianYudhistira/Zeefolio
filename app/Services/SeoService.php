@@ -27,8 +27,8 @@ class SeoService
         $siteName = (string) config('app.name', 'ZeeFolio');
 
         return [
-            'title' => "{$siteName} — Multi-User Developer Portfolio Platform",
-            'description' => "Create, manage, and showcase your developer portfolio, software engineering projects, and technical skills on {$siteName}.",
+            'title' => "{$siteName} — Portfolio & Showcase Platform",
+            'description' => "Build, customize, and share your personal portfolio, featured projects, and skills in one place on {$siteName}.",
             'image' => asset(self::DEFAULT_OG_IMAGE),
             'url' => url()->current(),
         ];

@@ -1,4 +1,4 @@
-﻿/* ZeeFolio Admin Theme Tokens & Scoped Theme Transitions */
+/* ZeeFolio Admin Theme Tokens & Scoped Theme Transitions */
 .admin-theme {
     --shell: #131315;
     --bg: #0C0C0D;
@@ -41,8 +41,8 @@
     --orange: #BA4C15;
     --orange-text: #9E3E0E;
     --orange-soft: #9E3E0E;
-    --btn-primary: #B5531E;
-    --btn-primary-hover: #9E4414;
+    --btn-primary: #C2551B;
+    --btn-primary-hover: #AC4713;
     --on-accent: #FFFFFF;
     --indigo: #3F35C2;
     --emerald: #116E35;

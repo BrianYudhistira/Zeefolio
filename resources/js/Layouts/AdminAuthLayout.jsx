@@ -9,7 +9,6 @@ import {
 
 export default function AdminAuthLayout({
     headTitle,
-    title = null,
     subtitle,
     maxWidthClass = "max-w-md",
     footer,
@@ -59,11 +58,6 @@ export default function AdminAuthLayout({
                                         </span>
                                     </Link>
                                 </div>
-                                {title && (
-                                    <h1 className="text-base sm:text-lg font-semibold text-[var(--text)] mt-2">
-                                        {title}
-                                    </h1>
-                                )}
                                 {subtitle && (
                                     <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1.5 leading-relaxed">
                                         {subtitle}

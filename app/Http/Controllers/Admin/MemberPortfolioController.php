@@ -34,18 +34,37 @@ class MemberPortfolioController extends Controller
         $this->rolePermissionService->ensureBootstrapped();
 
         $actor = $request->user();
+        $actor->loadMissing('roles.permissions', 'permissions');
+
+        $rolePriority = static function (User $user): int {
+            return match (RolePermissionService::primaryRoleName($user)) {
+                RolePermissionService::superAdminRole() => 1,
+                'admin' => 2,
+                RolePermissionService::defaultRole() => 4,
+                default => 3,
+            };
+        };
 
         $users = User::with([
-            'roles:id,name',
+            'roles.permissions:id,name',
+            'permissions:id,name',
             'portfolioUser.home',
             'portfolioUser.contacts',
             'portfolioUser.projects.techStacks',
             'portfolioUser.experiences',
             'portfolioUser.userSkills.techStack.category',
         ])
-            ->orderByRaw("CASE role WHEN 'superadmin' THEN 1 WHEN 'admin' THEN 2 ELSE 3 END")
             ->orderByDesc('created_at')
-            ->get();
+            ->get()
+            ->sort(function (User $a, User $b) use ($rolePriority): int {
+                $priorityDiff = $rolePriority($a) <=> $rolePriority($b);
+                if ($priorityDiff !== 0) {
+                    return $priorityDiff;
+                }
+
+                return ($b->created_at?->getTimestamp() ?? 0) <=> ($a->created_at?->getTimestamp() ?? 0);
+            })
+            ->values();
 
         $customTechStacksByUser = TechStack::with('category')
             ->whereNotNull('user_id')
@@ -53,32 +72,33 @@ class MemberPortfolioController extends Controller
             ->get()
             ->groupBy('user_id');
 
-        $actorCanEditMembers = $actor->hasAccessPermission('members.edit');
-        $actorCanDeleteMembers = $actor->hasAccessPermission('members.delete');
+        $actorCanEditMembers = $actor->can('members.edit');
+        $actorCanDeleteMembers = $actor->can('members.delete');
+        $actorCanAssignRoles = RolePermissionService::isSuperAdmin($actor) || $actor->can('roles.manage');
 
-        $members = $users->map(function (User $member) use ($customTechStacksByUser, $actor, $actorCanEditMembers, $actorCanDeleteMembers) {
+        $members = $users->map(function (User $member) use ($customTechStacksByUser, $actor, $actorCanEditMembers, $actorCanDeleteMembers, $actorCanAssignRoles) {
             $portfolio = $member->portfolioUser;
             $customSkills = ($customTechStacksByUser->get($member->id) ?? collect())->values();
-            $normalizedRole = $member->role === 'user' ? User::ROLE_MEMBER : $member->role;
+            $primaryRole = RolePermissionService::primaryRoleName($member);
 
-            $canEditAccount = $actorCanEditMembers && (
-                $actor->isSuperAdmin()
-                || ($actor->isAdmin() && $member->isMember())
-                || $actor->id === $member->id
-            );
+            $canEditAccount = $actorCanEditMembers && $this->canManageTargetAccount($actor, $member, allowSelf: true);
 
-            $canChangeRole = $actorCanEditMembers && $actor->isSuperAdmin() && $actor->id !== $member->id;
+            $canChangeRole = $actorCanEditMembers
+                && $actorCanAssignRoles
+                && $actor->id !== $member->id
+                && $this->canManageTargetAccount($actor, $member);
 
-            $canDeleteAccount = $actorCanDeleteMembers && $actor->id !== $member->id && (
-                $actor->isSuperAdmin() || ($actor->isAdmin() && $member->isMember())
-            );
+            $canDeleteAccount = $actorCanDeleteMembers
+                && $actor->id !== $member->id
+                && $this->canManageTargetAccount($actor, $member);
 
             return [
                 'id' => $member->id,
                 'name' => $member->name,
                 'username' => $member->username,
                 'email' => $member->email,
-                'role' => $normalizedRole,
+                'role' => $primaryRole,
+                'roles' => $member->roles->pluck('name')->values()->all(),
                 'status' => $member->status ?? 'active',
                 'bio' => $member->bio,
                 'photo_url' => $member->photo_url,
@@ -137,7 +157,9 @@ class MemberPortfolioController extends Controller
 
         return Inertia::render('Admin/Members/Index', [
             'members' => $members,
-            'currentUserRole' => $actor->role === 'user' ? User::ROLE_MEMBER : $actor->role,
+            'currentUserRole' => RolePermissionService::primaryRoleName($actor),
+            'canAssignRoles' => $actorCanAssignRoles,
+            'assignableRoles' => $this->assignableRoleNamesForActor($actor),
             'availableRoles' => $availableRoles,
         ]);
     }
@@ -147,10 +169,7 @@ class MemberPortfolioController extends Controller
         $this->rolePermissionService->ensureBootstrapped();
         $actor = $request->user();
 
-        $allSpatieRoles = Role::where('guard_name', 'web')->pluck('name')->all();
-        $allowedRoles = $actor->isSuperAdmin()
-            ? ($allSpatieRoles ?: [User::ROLE_SUPERADMIN, User::ROLE_ADMIN, User::ROLE_MEMBER])
-            : [User::ROLE_MEMBER];
+        $allowedRoles = $this->assignableRoleNamesForActor($actor);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -168,37 +187,33 @@ class MemberPortfolioController extends Controller
                 'username' => trim($validated['username']),
                 'email' => trim($validated['email']),
                 'password' => Hash::make($validated['password']),
-                'role' => $validated['role'],
                 'status' => $validated['status'],
                 'bio' => $validated['bio'] ?? null,
             ]);
 
-            $user->syncUserRole($validated['role']);
+            $user->syncRoles([$validated['role']]);
             $this->portfolioService->createDefaultPortfolio($user);
 
             return $user;
         });
 
-        $this->logService->adminLog('Users', "Created account @{$member->username} with role {$member->role}");
+        $assignedRole = $validated['role'];
+        $this->logService->adminLog('Users', "Created account @{$member->username} with role {$assignedRole}");
 
-        return redirect()->back()->with('success', "Account \"{$member->name}\" ({$member->role}) has been created.");
+        return redirect()->back()->with('success', "Account \"{$member->name}\" ({$assignedRole}) has been created.");
     }
 
     public function update(Request $request, User $member): RedirectResponse
     {
         $this->rolePermissionService->ensureBootstrapped();
         $actor = $request->user();
+        $member->loadMissing('roles.permissions', 'permissions');
 
-        if (! $actor->isSuperAdmin() && ! $member->isMember() && $actor->id !== $member->id) {
-            abort(403, 'Admins can only modify member accounts.');
+        if (! $this->canManageTargetAccount($actor, $member, allowSelf: true)) {
+            abort(403, 'You do not have permission to modify this account.');
         }
 
-        $allSpatieRoles = Role::where('guard_name', 'web')->pluck('name')->all();
-        $allowedRoles = $actor->isSuperAdmin()
-            ? ($actor->id === $member->id
-                ? [$member->role]
-                : ($allSpatieRoles ?: [User::ROLE_SUPERADMIN, User::ROLE_ADMIN, User::ROLE_MEMBER]))
-            : [$member->role === 'user' ? User::ROLE_MEMBER : $member->role];
+        $allowedRoles = $this->assignableRoleNamesForActor($actor, $member);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -216,14 +231,21 @@ class MemberPortfolioController extends Controller
             ]);
         }
 
-        $oldRole = $member->role === 'user' ? User::ROLE_MEMBER : $member->role;
+        $oldRole = RolePermissionService::primaryRoleName($member);
+        $newRole = $validated['role'];
         $oldStatus = $member->status ?? 'active';
+        $superAdminRole = RolePermissionService::superAdminRole();
+
+        if ($oldRole === $superAdminRole && $newRole !== $superAdminRole && User::role($superAdminRole, 'web')->count() <= 1) {
+            return redirect()->back()->withErrors([
+                'role' => 'Cannot demote the last Super Admin account.',
+            ]);
+        }
 
         $updatePayload = [
             'name' => trim($validated['name']),
             'username' => trim($validated['username']),
             'email' => trim($validated['email']),
-            'role' => $validated['role'],
             'status' => $validated['status'],
             'bio' => $validated['bio'] ?? null,
         ];
@@ -232,9 +254,9 @@ class MemberPortfolioController extends Controller
             $updatePayload['password'] = Hash::make($validated['password']);
         }
 
-        DB::transaction(function () use ($member, $updatePayload, $validated) {
+        DB::transaction(function () use ($member, $updatePayload, $validated, $newRole) {
             $member->update($updatePayload);
-            $member->syncUserRole($validated['role']);
+            $member->syncRoles([$newRole]);
 
             if ($validated['status'] === 'banned') {
                 $member->forceFill(['remember_token' => Str::random(60)])->save();
@@ -242,7 +264,7 @@ class MemberPortfolioController extends Controller
             }
         });
 
-        if ($oldRole !== $member->role) {
+        if ($oldRole !== $newRole) {
             $this->rolePermissionService->clearCache();
         }
 
@@ -262,16 +284,16 @@ class MemberPortfolioController extends Controller
             }
         }
 
-        if ($oldRole !== $member->role) {
+        if ($oldRole !== $newRole) {
             $this->logService->adminLog(
                 'Security',
-                "Changed role for @{$member->username} (ID: {$member->id}) from '{$oldRole}' to '{$member->role}' by @{$actor->username}"
+                "Changed role for @{$member->username} (ID: {$member->id}) from '{$oldRole}' to '{$newRole}' by @{$actor->username}"
             );
         }
 
         $this->logService->adminLog(
             'Users',
-            "Updated account @{$member->username} (role: {$member->role}, status: {$member->status})"
+            "Updated account @{$member->username} (role: {$newRole}, status: {$member->status})"
         );
 
         return redirect()->back()->with('success', "Account \"{$member->name}\" has been updated.");
@@ -280,16 +302,17 @@ class MemberPortfolioController extends Controller
     public function destroy(Request $request, User $member): RedirectResponse
     {
         $actor = $request->user();
+        $member->loadMissing('roles.permissions', 'permissions');
 
         if ($actor->id === $member->id) {
             abort(403, 'You cannot delete your own account.');
         }
 
-        if (! $actor->isSuperAdmin() && ! $member->isMember()) {
-            abort(403, 'Admins can only delete member accounts.');
+        if (! $this->canManageTargetAccount($actor, $member)) {
+            abort(403, 'You do not have permission to delete this account.');
         }
 
-        if ($member->isSuperAdmin() && User::where('role', User::ROLE_SUPERADMIN)->count() <= 1) {
+        if (RolePermissionService::isSuperAdmin($member) && User::role(RolePermissionService::superAdminRole(), 'web')->count() <= 1) {
             abort(422, 'Cannot delete the last Super Admin account.');
         }
 
@@ -395,5 +418,60 @@ class MemberPortfolioController extends Controller
         );
 
         return redirect()->back()->with('success', "Skill \"{$techStack->name}\" promoted to Default.");
+    }
+
+    /**
+     * Determine whether the actor can edit or delete the target account.
+     */
+    protected function canManageTargetAccount(User $actor, User $target, bool $allowSelf = false): bool
+    {
+        if (RolePermissionService::isSuperAdmin($actor)) {
+            return true;
+        }
+
+        if ($allowSelf && $actor->id === $target->id) {
+            return true;
+        }
+
+        if (RolePermissionService::isSuperAdmin($target)) {
+            return false;
+        }
+
+        if ($actor->can('roles.manage')) {
+            return true;
+        }
+
+        return ! $target->can('roles.manage') && ! $target->can('members.edit');
+    }
+
+    /**
+     * Determine which Spatie role names the actor may assign when creating or updating an account.
+     *
+     * @return array<int, string>
+     */
+    protected function assignableRoleNamesForActor(User $actor, ?User $target = null): array
+    {
+        $superAdminRole = RolePermissionService::superAdminRole();
+        $defaultRole = RolePermissionService::defaultRole();
+
+        $allRoles = Role::where('guard_name', 'web')->pluck('name')->all();
+        $allRoles = $allRoles ?: [$superAdminRole, $defaultRole];
+
+        if ($target && $actor->id === $target->id) {
+            return [RolePermissionService::primaryRoleName($target)];
+        }
+
+        if (RolePermissionService::isSuperAdmin($actor)) {
+            return $allRoles;
+        }
+
+        if ($actor->can('roles.manage')) {
+            return array_values(array_filter(
+                $allRoles,
+                static fn (string $roleName): bool => $roleName !== $superAdminRole
+            ));
+        }
+
+        return $target ? [RolePermissionService::primaryRoleName($target)] : [$defaultRole];
     }
 }

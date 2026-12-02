@@ -26,7 +26,7 @@
   1. Loads all global `TechStack` records (`where('is_global', true)->with('category')->orderBy('name')`).
   2. Loads all global `TechStackCategory` records with `global_skills_count`.
   3. Loads all global `ProjectCategory` records and computes `projects_count` by matching `LOWER(projects.project_type)` against each category's `slug`.
-  4. On the frontend (`Pages/Admin/Settings/Index.jsx`), the 3 summary stat buttons (`Skills`, `Skill Groups`, `Project Groups`) and the category rows in `SkillCategoriesCard.jsx` act as quick filters and section jumpers (on mobile `< lg`, selecting a skill category automatically switches the active view to the `Default Skills` list).
+  4. On the frontend (`Pages/Admin/Settings/Index.jsx`), the 3 summary counter boxes (`Skills`, `Skill Groups`, `Project Groups`) display read-only totals, while category rows in `SkillCategoriesCard.jsx` filter the skills list (on mobile `< lg`, selecting a skill category automatically switches the active view to `Default Skills` and scrolls to the list).
 
 ### 2. Global Default Skills CRUD
 - **Entry Points:** `GlobalSkillModal.jsx` & `GlobalSkillsList.jsx` →

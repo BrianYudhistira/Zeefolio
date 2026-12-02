@@ -120,7 +120,8 @@ class SkillController extends Controller
                 'is_global' => ['sometimes', 'boolean'],
             ]);
 
-            $makeGlobal = $user->isAdminOrAbove() && ($validated['is_global'] ?? false);
+            $makeGlobal = ($user->can('settings.manage') || $user->can('skills.promote'))
+                && ($validated['is_global'] ?? false);
             $resolvedCategoryId = $this->resolveSkillCategoryId(
                 $user,
                 $validated['custom_category'] ?? null,

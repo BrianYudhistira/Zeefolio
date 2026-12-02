@@ -137,7 +137,7 @@ class PortfolioController extends Controller
         }
 
         $viewer = $request->user();
-        $canBypassDraft = $viewer && ($viewer->id === $portfolio->user_id || $viewer->isAdminOrAbove());
+        $canBypassDraft = $viewer && ($viewer->id === $portfolio->user_id || $viewer->can('members.view'));
 
         if (! $portfolio->is_active && ! $canBypassDraft) {
             abort(404, 'This portfolio is currently private.');
@@ -148,7 +148,6 @@ class PortfolioController extends Controller
 
     protected function recordView(Request $request, int $portfolioUserId, string $page, ?int $projectId = null): void
     {
-        // PERF-03: Skip background link prefetch requests triggered by Vite/Inertia
         if (
             str_contains(strtolower((string) $request->header('Purpose')), 'prefetch') ||
             str_contains(strtolower((string) $request->header('Sec-Purpose')), 'prefetch') ||

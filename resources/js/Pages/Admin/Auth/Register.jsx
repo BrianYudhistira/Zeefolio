@@ -31,8 +31,7 @@ export default function Register() {
     return (
         <AdminAuthLayout
             headTitle="Create Account"
-            title="Create Account"
-            subtitle="Set up your account to start building and managing your portfolio."
+            subtitle="Create an account to start building your portfolio."
             maxWidthClass="max-w-lg"
             footer={
                 <p className="text-xs text-[var(--text-muted)]">

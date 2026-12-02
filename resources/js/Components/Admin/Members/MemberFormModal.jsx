@@ -4,7 +4,8 @@ import { getRoleConfig } from "@/Utils/memberHelpers";
 export default function MemberFormModal({
     open,
     editingMember,
-    isSuperAdmin,
+    canAssignRoles = false,
+    assignableRoles = [],
     availableRoles = [],
     form,
     onClose,
@@ -19,8 +20,18 @@ export default function MemberFormModal({
                   { name: "superadmin" },
               ];
 
-    const roleOptions = isSuperAdmin
-        ? baseRoleOptions
+    const filteredAssignableOptions =
+        assignableRoles.length > 0
+            ? baseRoleOptions.filter((r) => assignableRoles.includes(r.name))
+            : baseRoleOptions;
+
+    const canEditRoleField =
+        canAssignRoles && (!editingMember || Boolean(editingMember.can_change_role));
+
+    const roleOptions = canEditRoleField
+        ? filteredAssignableOptions.length > 0
+            ? filteredAssignableOptions
+            : [{ name: form.data.role || "member" }]
         : [{ name: form.data.role || "member" }];
 
     const selectedRoleInfo = getRoleConfig(form.data.role, availableRoles);
@@ -35,7 +46,7 @@ export default function MemberFormModal({
                     : "Create New Account"
             }
             subtitle={
-                isSuperAdmin
+                canEditRoleField
                     ? "Manage account credentials, role assignment, and status."
                     : "Manage member account credentials and status."
             }
@@ -177,11 +188,7 @@ export default function MemberFormModal({
                             <select
                                 id="member-role"
                                 value={form.data.role}
-                                disabled={
-                                    !isSuperAdmin ||
-                                    (editingMember &&
-                                        !editingMember.can_change_role)
-                                }
+                                disabled={!canEditRoleField}
                                 onChange={(e) =>
                                     form.setData("role", e.target.value)
                                 }

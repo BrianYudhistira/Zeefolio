@@ -17,7 +17,7 @@ class LogController extends Controller
         $type = trim((string) $request->query('type', 'all'));
 
         $query = Log::query()
-            ->with('user:id,name,username,email,role')
+            ->with('user:id,name,username,email')
             ->latest('id');
 
         if ($module !== '' && $module !== 'all') {

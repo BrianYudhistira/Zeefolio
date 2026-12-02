@@ -78,7 +78,6 @@ class AuthService
                 'username' => $username,
                 'email' => Str::lower(trim((string) $data['email'])),
                 'photo_path' => $photoPath,
-                'role' => User::ROLE_MEMBER,
                 'status' => 'active',
                 'last_login_at' => now(),
                 'ip_address' => $ipAddress,
@@ -87,7 +86,7 @@ class AuthService
             ]);
 
             app(RolePermissionService::class)->ensureBootstrapped();
-            $user->syncUserRole(User::ROLE_MEMBER);
+            $user->syncRoles([RolePermissionService::defaultRole()]);
 
             // SEC-11: Initialize default portfolio during registration instead of mutating state on GET requests
             app(PortfolioService::class)->createDefaultPortfolio($user);

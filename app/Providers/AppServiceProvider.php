@@ -32,17 +32,13 @@ class AppServiceProvider extends ServiceProvider
 
         // Superadmin implicitly passes all Gate / Spatie permission checks
         Gate::before(function (User $user, string $ability) {
-            if ($user->role === User::ROLE_SUPERADMIN) {
-                return true;
-            }
-
             try {
                 app(RolePermissionService::class)->ensureBootstrapped();
             } catch (\Throwable) {
                 // Ignore if database is not yet available
             }
 
-            return $user->isSuperAdmin() ? true : null;
+            return RolePermissionService::isSuperAdmin($user) ? true : null;
         });
     }
 }

@@ -8,6 +8,7 @@ use App\Services\LogService;
 use App\Services\RolePermissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -26,17 +27,22 @@ class RolePermissionController extends Controller
     {
         $this->rolePermissionService->ensureBootstrapped();
 
-        $userCountsByRole = User::selectRaw('role, COUNT(*) as aggregate')
-            ->groupBy('role')
-            ->pluck('aggregate', 'role');
+        $modelHasRolesTable = config('permission.table_names.model_has_roles', 'model_has_roles');
+        $pivotRole = config('permission.column_names.role_pivot_key') ?: 'role_id';
+
+        $userCountsByRoleId = DB::table($modelHasRolesTable)
+            ->where('model_type', User::class)
+            ->selectRaw("{$pivotRole} as role_id, COUNT(*) as aggregate")
+            ->groupBy($pivotRole)
+            ->pluck('aggregate', 'role_id');
 
         $roles = Role::with('permissions:id,name,group')
             ->where('guard_name', 'web')
             ->orderByRaw("CASE name WHEN 'superadmin' THEN 1 WHEN 'admin' THEN 2 WHEN 'member' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->get()
-            ->map(function (Role $role) use ($userCountsByRole) {
-                $isSystem = in_array($role->name, RolePermissionService::SYSTEM_ROLES, true);
+            ->map(function (Role $role) use ($userCountsByRoleId) {
+                $isSystem = in_array($role->name, RolePermissionService::systemRoles(), true);
 
                 return [
                     'id' => $role->id,
@@ -44,7 +50,7 @@ class RolePermissionController extends Controller
                     'description' => $role->description,
                     'guard_name' => $role->guard_name,
                     'is_system' => $isSystem,
-                    'users_count' => (int) ($userCountsByRole[$role->name] ?? 0),
+                    'users_count' => (int) ($userCountsByRoleId[$role->id] ?? 0),
                     'permissions' => $role->permissions->pluck('name')->values()->all(),
                     'created_at' => $role->created_at,
                 ];
@@ -131,7 +137,7 @@ class RolePermissionController extends Controller
     {
         $this->rolePermissionService->ensureBootstrapped();
 
-        $isSystem = in_array($role->name, RolePermissionService::SYSTEM_ROLES, true);
+        $isSystem = in_array($role->name, RolePermissionService::systemRoles(), true);
 
         $validated = $request->validate([
             'name' => [
@@ -167,11 +173,7 @@ class RolePermissionController extends Controller
             'description' => $validated['description'] ?? $role->description,
         ]);
 
-        if (! $isSystem && $oldName !== $newName) {
-            User::where('role', $oldName)->update(['role' => $newName]);
-        }
-
-        if ($role->name === User::ROLE_SUPERADMIN) {
+        if ($role->name === RolePermissionService::superAdminRole()) {
             // Superadmin always retains all permissions
             $newPermissions = Permission::where('guard_name', 'web')->pluck('name')->values()->all();
             $role->syncPermissions($newPermissions);
@@ -207,16 +209,16 @@ class RolePermissionController extends Controller
 
     public function destroyRole(Request $request, Role $role): RedirectResponse
     {
-        if (in_array($role->name, RolePermissionService::SYSTEM_ROLES, true)) {
-            abort(403, 'System default roles (superadmin, admin, member) cannot be deleted.');
+        if (in_array($role->name, RolePermissionService::systemRoles(), true)) {
+            abort(403, 'Core system roles (superadmin, member) cannot be deleted.');
         }
 
         $roleName = $role->name;
 
         // Reassign users who had this custom role back to member
-        $affectedUsers = User::where('role', $roleName)->get();
+        $affectedUsers = User::role($roleName, 'web')->get();
         foreach ($affectedUsers as $affectedUser) {
-            $affectedUser->syncUserRole(User::ROLE_MEMBER);
+            $affectedUser->syncRoles([RolePermissionService::defaultRole()]);
         }
 
         $role->delete();
@@ -259,7 +261,7 @@ class RolePermissionController extends Controller
 
         // Always attach to superadmin + any selected roles
         $roleNames = collect($validated['roles'] ?? [])
-            ->push(User::ROLE_SUPERADMIN)
+            ->push(RolePermissionService::superAdminRole())
             ->unique()
             ->values()
             ->all();
@@ -316,7 +318,7 @@ class RolePermissionController extends Controller
         $roleDiffText = '';
         if ($request->has('roles')) {
             $roleNames = collect($validated['roles'] ?? [])
-                ->push(User::ROLE_SUPERADMIN)
+                ->push(RolePermissionService::superAdminRole())
                 ->unique()
                 ->values()
                 ->all();

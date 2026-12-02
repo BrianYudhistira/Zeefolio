@@ -168,7 +168,7 @@ export default function Sidebar({
             {/* Navigation Groups */}
             <nav
                 aria-label="Admin navigation"
-                className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
+                className="admin-sidebar-nav flex-1 overflow-y-auto px-3 py-3 space-y-4"
             >
                 {navGroups.map((group) => (
                     <div key={group.label || "overview"} className="space-y-0.5">
@@ -206,56 +206,45 @@ export default function Sidebar({
             </nav>
 
             {portfolioSlug && (
-                <div className="admin-sidebar-footer shrink-0 p-3 border-t">
+                <div className="admin-sidebar-footer shrink-0 px-3 py-2.5 border-t">
                     <a
                         href={route("portfolio.index", { slug: portfolioSlug })}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={onNavigate}
                         title={`Open live portfolio (/${portfolioSlug})`}
-                        className="admin-sidebar-live group flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
+                        className="admin-sidebar-live group flex items-center gap-2.5 px-3 py-2 rounded-[10px] border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
                     >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                            <span
-                                className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
-                                    isPortfolioActive
-                                        ? "admin-sidebar-live-icon-active"
-                                        : "admin-sidebar-live-icon-draft"
-                                }`}
-                            >
-                                <HiOutlineGlobeAlt className="w-4 h-4" />
-                            </span>
-                            <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-semibold text-[var(--text)] leading-none">
-                                        Live Site
-                                    </span>
+                        <HiOutlineGlobeAlt
+                            aria-hidden="true"
+                            className="admin-sidebar-live-icon w-4 h-4 shrink-0 transition-colors"
+                        />
+
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                                <span className="text-[13px] font-medium text-[var(--text)] leading-tight truncate">
+                                    Live Site
+                                </span>
+                                <span
+                                    data-active={isPortfolioActive ? "true" : "false"}
+                                    className="admin-sidebar-live-status inline-flex items-center gap-1 text-[11px] font-medium leading-none shrink-0"
+                                >
                                     <span
-                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium leading-none ${
-                                            isPortfolioActive
-                                                ? "admin-status-active"
-                                                : "admin-status-draft"
-                                        }`}
-                                    >
-                                        <span
-                                            className="w-1.5 h-1.5 rounded-full shrink-0"
-                                            style={{
-                                                backgroundColor:
-                                                    isPortfolioActive
-                                                        ? "var(--success)"
-                                                        : "var(--text-muted)",
-                                            }}
-                                        />
-                                        {isPortfolioActive ? "Active" : "Draft"}
-                                    </span>
-                                </div>
-                                <p className="text-[11px] font-mono text-[var(--text-muted)] truncate mt-1 leading-none">
-                                    /{portfolioSlug}
-                                </p>
+                                        aria-hidden="true"
+                                        className="w-1.5 h-1.5 rounded-full bg-current shrink-0"
+                                    />
+                                    {isPortfolioActive ? "Active" : "Draft"}
+                                </span>
                             </div>
+                            <p className="text-[11px] font-mono text-[var(--text-muted)] truncate leading-tight mt-0.5">
+                                /{portfolioSlug}
+                            </p>
                         </div>
 
-                        <HiOutlineArrowTopRightOnSquare className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                        <HiOutlineArrowTopRightOnSquare
+                            aria-hidden="true"
+                            className="w-3.5 h-3.5 text-[var(--text-muted)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--orange-text)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                        />
                     </a>
                 </div>
             )}

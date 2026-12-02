@@ -7,6 +7,7 @@ use App\Mail\VerifyEmailLink;
 use App\Models\User;
 use App\Services\LogService;
 use App\Services\PortfolioService;
+use App\Services\RolePermissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,7 +39,7 @@ class AccountController extends Controller
                 'name' => $user->name,
                 'username' => $user->username,
                 'email' => $user->email,
-                'role' => $user->role,
+                'role' => RolePermissionService::primaryRoleName($user),
                 'status' => $user->status,
                 'photo_url' => $user->photo_url,
                 'has_photo' => (bool) $user->photo_path,
@@ -225,11 +226,13 @@ class AccountController extends Controller
             'password' => ['required', 'current_password'],
         ]);
 
-        if ($user->isSuperAdmin() && User::where('role', User::ROLE_SUPERADMIN)->count() <= 1) {
+        if (RolePermissionService::isSuperAdmin($user) && User::role(RolePermissionService::superAdminRole(), 'web')->count() <= 1) {
             $this->logService->warningLog('Users', 'Blocked attempt to delete the only Super Admin account');
 
             return redirect()->back()->with('error', 'Cannot delete the only Super Admin account.');
         }
+
+        $primaryRole = RolePermissionService::primaryRoleName($user);
 
         $oldPhotoToDelete = ($user->photo_path && ! str_starts_with($user->photo_path, 'http'))
             ? $user->photo_path
@@ -274,7 +277,7 @@ class AccountController extends Controller
             'user_id' => $user->id,
             'username' => $user->username,
             'email' => $user->email,
-            'role' => $user->role,
+            'role' => $primaryRole,
             'ip_address' => $request->ip(),
         ]);
 

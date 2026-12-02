@@ -16,7 +16,6 @@ export default function AdminSettingsIndex({
     const [search, setSearch] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("all");
     const [mobileSection, setMobileSection] = useState("skills");
-    const [activeGroupFocus, setActiveGroupFocus] = useState("skill");
 
     // Global Skill Modal State
     const [skillModalOpen, setSkillModalOpen] = useState(false);
@@ -147,14 +146,6 @@ export default function AdminSettingsIndex({
         }
     };
 
-    const isSkillsCardActive =
-        mobileSection === "skills" && selectedCategory === "all";
-    const isSkillGroupsActive =
-        (mobileSection === "categories" && activeGroupFocus === "skill") ||
-        selectedCategory !== "all";
-    const isProjectGroupsActive =
-        mobileSection === "categories" && activeGroupFocus === "project";
-
     return (
         <>
             <Head title="Admin Settings" />
@@ -181,66 +172,30 @@ export default function AdminSettingsIndex({
                     </div>
 
                     <div className="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-3 shrink-0">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setSelectedCategory("all");
-                                setMobileSection("skills");
-                                scrollToSection("settings-skills-list");
-                            }}
-                            data-active={isSkillsCardActive ? "true" : "false"}
-                            aria-pressed={isSkillsCardActive}
-                            title="Show all default skills"
-                            style={{ "--accent": "var(--orange)" }}
-                            className="admin-well admin-well-btn px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center cursor-pointer active:scale-[0.98]"
-                        >
+                        <div className="admin-well px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center">
                             <p className="text-[10px] sm:text-[11px] text-zinc-500">
                                 Skills
                             </p>
                             <p className="text-xs sm:text-sm font-semibold text-zinc-100 tabular-nums">
                                 {globalSkills.length}
                             </p>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setActiveGroupFocus("skill");
-                                setMobileSection("categories");
-                                scrollToSection("settings-skill-categories");
-                            }}
-                            data-active={isSkillGroupsActive ? "true" : "false"}
-                            aria-pressed={isSkillGroupsActive}
-                            title="Jump to skill categories"
-                            style={{ "--accent": "var(--indigo)" }}
-                            className="admin-well admin-well-btn px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center cursor-pointer active:scale-[0.98]"
-                        >
+                        </div>
+                        <div className="admin-well px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center">
                             <p className="text-[10px] sm:text-[11px] text-zinc-500">
                                 Skill Groups
                             </p>
                             <p className="text-xs sm:text-sm font-semibold text-zinc-100 tabular-nums">
                                 {categories.length}
                             </p>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setActiveGroupFocus("project");
-                                setMobileSection("categories");
-                                scrollToSection("settings-project-categories");
-                            }}
-                            data-active={isProjectGroupsActive ? "true" : "false"}
-                            aria-pressed={isProjectGroupsActive}
-                            title="Jump to project categories"
-                            style={{ "--accent": "var(--emerald)" }}
-                            className="admin-well admin-well-btn px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center cursor-pointer active:scale-[0.98]"
-                        >
+                        </div>
+                        <div className="admin-well px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center">
                             <p className="text-[10px] sm:text-[11px] text-zinc-500">
                                 Project Groups
                             </p>
                             <p className="text-xs sm:text-sm font-semibold text-zinc-100 tabular-nums">
                                 {projectCategories.length}
                             </p>
-                        </button>
+                        </div>
                     </div>
                 </div>
 

@@ -29,8 +29,7 @@ export default function Login() {
     return (
         <AdminAuthLayout
             headTitle="Sign In"
-            title="Sign In"
-            subtitle="Sign in to manage your portfolio, projects, and activity."
+            subtitle="Sign in to manage your portfolio."
             footer={
                 <p className="text-xs text-[var(--text-muted)]">
                     Don&apos;t have an account?{" "}
@@ -140,11 +139,10 @@ export default function Login() {
                                 className="peer sr-only"
                             />
                             <span
-                                className={`w-4 h-4 rounded flex items-center justify-center border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--orange)] ${
-                                    data.remember
-                                        ? "bg-[var(--orange)] border-[var(--orange)] text-[var(--on-accent)]"
-                                        : "bg-[var(--bg)] border-[var(--border-strong)] text-transparent group-hover:border-[var(--orange)]"
-                                }`}
+                                className={`w-4 h-4 rounded flex items-center justify-center border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--orange)] ${data.remember
+                                    ? "bg-[var(--orange)] border-[var(--orange)] text-[var(--on-accent)]"
+                                    : "bg-[var(--bg)] border-[var(--border-strong)] text-transparent group-hover:border-[var(--orange)]"
+                                    }`}
                             >
                                 <HiCheck className="w-3 h-3 stroke-[2.5]" />
                             </span>

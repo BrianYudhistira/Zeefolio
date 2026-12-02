@@ -83,18 +83,15 @@ class HandleInertiaRequests extends Middleware
             try {
                 $user->loadMissing('roles.permissions', 'permissions');
 
-                if ($user->role === 'user') {
-                    $user->syncUserRole(User::ROLE_MEMBER);
-                    $user->load('roles.permissions');
-                } elseif ($user->roles->isEmpty()) {
-                    $user->syncUserRole($user->role ?: User::ROLE_MEMBER);
+                if ($user->roles->isEmpty()) {
+                    $user->assignRole(RolePermissionService::defaultRole());
                     $user->load('roles.permissions');
                 }
 
                 $roleNames = $user->roles->pluck('name')->values()->all();
                 $permissionNames = $user->getAllPermissions()->pluck('name')->values()->all();
             } catch (\Throwable) {
-                $roleNames = [$user->role ?: User::ROLE_MEMBER];
+                $roleNames = [RolePermissionService::defaultRole()];
                 $permissionNames = [];
             }
 
@@ -112,7 +109,7 @@ class HandleInertiaRequests extends Middleware
                 'name' => $user->name,
                 'username' => $user->username,
                 'email' => $user->email,
-                'role' => $user->role,
+                'role' => $roleNames[0] ?? RolePermissionService::defaultRole(),
                 'status' => $user->status,
                 'bio' => $user->bio,
                 'photo_path' => $user->photo_path,

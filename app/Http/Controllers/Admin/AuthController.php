@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Services\AuthService;
-use App\Services\LogService;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Services\AuthService;
+use App\Services\LogService;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,7 +31,7 @@ class AuthController extends Controller
         return Inertia::render('Admin/Auth/Register');
     }
 
-    public function login(LoginRequest $request): RedirectResponse
+    public function login(LoginRequest $request): SymfonyResponse
     {
         $credentials = $request->safe()->only(['email', 'password']);
         $remember = $request->boolean('remember');
@@ -47,7 +48,7 @@ class AuthController extends Controller
                 $remember ? 'Success: Admin logged in with remember me' : 'Success: Admin logged in',
             );
 
-            return redirect()->intended(route('admin.dashboard'));
+            return Inertia::location(redirect()->intended(route('admin.dashboard'))->getTargetUrl());
         } catch (AuthenticationException $e) {
             $isSuspended = $e->getMessage() === 'Your account has been suspended.';
 
@@ -68,7 +69,7 @@ class AuthController extends Controller
         }
     }
 
-    public function register(RegisterRequest $request): RedirectResponse
+    public function register(RegisterRequest $request): SymfonyResponse
     {
         $this->authService->register(
             $request->safe()->except(['photo']),
@@ -81,7 +82,7 @@ class AuthController extends Controller
 
         $this->logService->infoLog('Auth', 'Success: New admin user registered');
 
-        return redirect()->route('admin.dashboard');
+        return Inertia::location(route('admin.dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse
