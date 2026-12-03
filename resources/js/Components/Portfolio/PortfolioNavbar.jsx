@@ -14,7 +14,7 @@ export default function PortfolioNavbar({
         resolvedName.toLowerCase() === "zeefolio" ? "eeFolio" : resolvedName;
 
     return (
-        <header className="fixed top-0 left-0 w-full z-50 flex justify-center py-4 sm:py-6 px-4 pointer-events-none">
+        <header className="fixed top-0 left-0 w-full z-50 flex justify-center py-4 sm:py-6 px-4 pointer-events-none mt-2 md:mt-0">
             <nav
                 className={`pointer-events-auto transition-all duration-500 rounded-full flex items-center justify-between gap-6 px-5 sm:px-6 py-2.5 sm:py-3 ${isScrolled
                     ? "bg-black/75 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.6)]"

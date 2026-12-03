@@ -1,8 +1,4 @@
 import '../css/app.css';
-import '../css/admin/tokens.css';
-import '../css/admin/shell.css';
-import '../css/admin/components.css';
-import '../css/admin/overrides.css';
 import './bootstrap';
 
 import { createInertiaApp } from '@inertiajs/react';

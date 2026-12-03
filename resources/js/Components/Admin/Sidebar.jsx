@@ -138,7 +138,7 @@ export default function Sidebar({
     const renderBody = (onNavigate) => (
         <div className="flex flex-col h-full pt-2">
             {/* Brand Header */}
-            <div className="admin-sidebar-header flex items-center justify-between shrink-0">
+            <div className="admin-sidebar-header mt-2 md:mt-0 flex items-center justify-between shrink-0">
                 <Link
                     href={brandHref}
                     onClick={onNavigate}
@@ -188,11 +188,10 @@ export default function Sidebar({
                                     aria-current={
                                         item.active ? "page" : undefined
                                     }
-                                    className={`admin-nav-item group flex items-center px-3 py-2.5 lg:py-1.5 rounded-lg text-[13px] transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)] ${
-                                        item.active
+                                    className={`admin-nav-item group flex items-center px-3 py-2.5 lg:py-1.5 rounded-lg text-[13px] transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)] ${item.active
                                             ? "font-medium"
                                             : "border-transparent"
-                                    }`}
+                                        }`}
                                 >
                                     <span className="flex items-center gap-2.5">
                                         <Icon className="admin-nav-icon w-4 h-4 transition-colors" />
@@ -206,14 +205,14 @@ export default function Sidebar({
             </nav>
 
             {portfolioSlug && (
-                <div className="admin-sidebar-footer shrink-0 px-3 py-2.5 border-t">
+                <div className="admin-sidebar-footer shrink-0 px-3 pt-1 pb-3">
                     <a
                         href={route("portfolio.index", { slug: portfolioSlug })}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={onNavigate}
                         title={`Open live portfolio (/${portfolioSlug})`}
-                        className="admin-sidebar-live group flex items-center gap-2.5 px-3 py-2 rounded-[10px] border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
+                        className="admin-sidebar-live group flex items-center gap-2.5 px-3 py-2 rounded-[10px] border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
                     >
                         <HiOutlineGlobeAlt
                             aria-hidden="true"
@@ -221,7 +220,7 @@ export default function Sidebar({
                         />
 
                         <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center justify-between gap-2">
                                 <span className="text-[13px] font-medium text-[var(--text)] leading-tight truncate">
                                     Live Site
                                 </span>
@@ -236,14 +235,14 @@ export default function Sidebar({
                                     {isPortfolioActive ? "Active" : "Draft"}
                                 </span>
                             </div>
-                            <p className="text-[11px] font-mono text-[var(--text-muted)] truncate leading-tight mt-0.5">
+                            <p className="text-[11px] text-[var(--text-muted)] truncate leading-tight mt-0.5">
                                 /{portfolioSlug}
                             </p>
                         </div>
 
                         <HiOutlineArrowTopRightOnSquare
                             aria-hidden="true"
-                            className="w-3.5 h-3.5 text-[var(--text-muted)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--orange-text)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                            className="w-3.5 h-3.5 text-[var(--text-muted)] opacity-50 group-hover:opacity-100 group-hover:text-[var(--orange-text)] transition-all shrink-0"
                         />
                     </a>
                 </div>

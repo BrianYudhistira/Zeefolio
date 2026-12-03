@@ -1,3 +1,7 @@
+import "../../css/admin/tokens.css";
+import "../../css/admin/shell.css";
+import "../../css/admin/components.css";
+import "../../css/admin/overrides.css";
 import { Head, Link, usePage } from "@inertiajs/react";
 import AnimatedContent from "@/Components/Animations/UI/AnimatedContent";
 import { useAdminTheme } from "@/Hooks/useAdminTheme";

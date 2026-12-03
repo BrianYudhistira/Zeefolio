@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\VerifyEmailLink;
 use App\Models\User;
+use App\Services\ImageOptimizationService;
 use App\Services\LogService;
 use App\Services\PortfolioService;
 use App\Services\RolePermissionService;
@@ -90,7 +91,14 @@ class AccountController extends Controller
             }
 
             if ($request->hasFile('photo')) {
-                $newUploadedPhotoPath = $request->file('photo')->store('users/photos', 'public');
+                $newUploadedPhotoPath = app(ImageOptimizationService::class)->storeOptimizedWebp(
+                    $request->file('photo'),
+                    'users/photos',
+                    512,
+                    512,
+                    82,
+                    'public'
+                );
 
                 if (! $newUploadedPhotoPath) {
                     throw new \RuntimeException('Failed to store uploaded profile photo.');

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\TechStack;
+use App\Services\ImageOptimizationService;
 use App\Services\LogService;
 use App\Services\PortfolioService;
 use Illuminate\Http\RedirectResponse;
@@ -225,12 +226,12 @@ class ProjectController extends Controller
                     }
                 }),
             ],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'showcases' => ['nullable', 'array'],
             'showcases.*.title' => ['nullable', 'string', 'max:255'],
             'showcases.*.description' => ['nullable', 'string', 'max:1000'],
             'showcases.*.new_images' => ['nullable', 'array'],
-            'showcases.*.new_images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'showcases.*.new_images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ]);
 
         $slug = ! empty($validated['slug'])
@@ -250,7 +251,14 @@ class ProjectController extends Controller
         try {
             $imagePath = null;
             if ($request->hasFile('image')) {
-                $imagePath = $request->file('image')->store('portfolios/projects', 'public');
+                $imagePath = app(ImageOptimizationService::class)->storeOptimizedWebp(
+                    $request->file('image'),
+                    'portfolios/projects',
+                    1280,
+                    960,
+                    82,
+                    'public'
+                );
                 if ($imagePath) {
                     $newFiles[] = $imagePath;
                 }
@@ -359,7 +367,7 @@ class ProjectController extends Controller
                     }
                 }),
             ],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'showcases' => ['nullable', 'array'],
             'showcases.*.id' => ['nullable', 'integer'],
             'showcases.*.title' => ['nullable', 'string', 'max:255'],
@@ -367,7 +375,7 @@ class ProjectController extends Controller
             'showcases.*.existing_images' => ['nullable', 'array'],
             'showcases.*.existing_images.*' => ['nullable', 'string'],
             'showcases.*.new_images' => ['nullable', 'array'],
-            'showcases.*.new_images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'showcases.*.new_images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ]);
 
         $slug = ! empty($validated['slug'])
@@ -385,7 +393,14 @@ class ProjectController extends Controller
             $imagePath = $oldImagePath;
 
             if ($request->hasFile('image')) {
-                $uploadedCover = $request->file('image')->store('portfolios/projects', 'public');
+                $uploadedCover = app(ImageOptimizationService::class)->storeOptimizedWebp(
+                    $request->file('image'),
+                    'portfolios/projects',
+                    1280,
+                    960,
+                    82,
+                    'public'
+                );
                 if (! $uploadedCover) {
                     throw new \RuntimeException('Failed to store uploaded project cover image.');
                 }
@@ -554,7 +569,14 @@ class ProjectController extends Controller
             if (is_array($uploadedFiles)) {
                 foreach ($uploadedFiles as $file) {
                     if ($file instanceof UploadedFile) {
-                        $stored = $file->store('portfolios/projects', 'public');
+                        $stored = app(ImageOptimizationService::class)->storeOptimizedWebp(
+                            $file,
+                            'portfolios/projects',
+                            1280,
+                            960,
+                            82,
+                            'public'
+                        );
                         if ($stored) {
                             $newPaths[] = $stored;
                             $newFiles[] = $stored;

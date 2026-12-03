@@ -107,7 +107,7 @@ export default function TopBar({
     };
 
     return (
-        <header className="admin-topbar sticky top-0 z-20 h-14 backdrop-blur-md border-b px-4 sm:px-6 lg:px-8 flex items-center">
+        <header className="admin-topbar mt-2 md:mt-0 sticky top-0 z-20 h-14 backdrop-blur-md border-b px-4 sm:px-6 lg:px-8 flex items-center">
             <div className="admin-topbar-inner w-full flex items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <button
@@ -144,18 +144,16 @@ export default function TopBar({
                             aria-pressed={theme === "light"}
                         >
                             <HiOutlineSun
-                                className={`w-4 h-4 text-[var(--amber)] absolute transition-all duration-300 ease-out ${
-                                    theme === "light"
+                                className={`w-4 h-4 text-[var(--amber)] absolute transition-all duration-300 ease-out ${theme === "light"
                                         ? "opacity-100 rotate-0 scale-100"
                                         : "opacity-0 -rotate-90 scale-50 pointer-events-none"
-                                }`}
+                                    }`}
                             />
                             <HiOutlineMoon
-                                className={`w-4 h-4 text-[var(--indigo)] absolute transition-all duration-300 ease-out ${
-                                    theme === "dark"
+                                className={`w-4 h-4 text-[var(--indigo)] absolute transition-all duration-300 ease-out ${theme === "dark"
                                         ? "opacity-100 rotate-0 scale-100"
                                         : "opacity-0 rotate-90 scale-50 pointer-events-none"
-                                }`}
+                                    }`}
                             />
                         </button>
                     )}
@@ -179,11 +177,10 @@ export default function TopBar({
                             title="Notifications"
                         >
                             <HiOutlineBell
-                                className={`w-4 h-4 transition-colors ${
-                                    unreadCount > 0
+                                className={`w-4 h-4 transition-colors ${unreadCount > 0
                                         ? "text-[var(--orange-text)]"
                                         : ""
-                                }`}
+                                    }`}
                             />
                             {unreadCount > 0 && (
                                 <span className="admin-notif-badge absolute min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center leading-none">
@@ -269,11 +266,10 @@ export default function TopBar({
                                                                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--orange)] shrink-0" />
                                                                 )}
                                                                 <p
-                                                                    className={`text-xs leading-snug ${
-                                                                        isRead
+                                                                    className={`text-xs leading-snug ${isRead
                                                                             ? "text-[var(--text-muted)]"
                                                                             : "text-[var(--text)] font-medium"
-                                                                    }`}
+                                                                        }`}
                                                                 >
                                                                     {
                                                                         item.message
@@ -370,9 +366,8 @@ export default function TopBar({
                                     {user.name}
                                 </span>
                                 <HiOutlineChevronDown
-                                    className={`hidden sm:block w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
-                                        userMenuOpen ? "rotate-180" : ""
-                                    }`}
+                                    className={`hidden sm:block w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${userMenuOpen ? "rotate-180" : ""
+                                        }`}
                                 />
                             </button>
 
@@ -411,13 +406,12 @@ export default function TopBar({
                                                 setUserMenuOpen(false)
                                             }
                                             role="menuitem"
-                                            className={`admin-topbar-user-item flex items-center gap-2.5 px-3.5 py-2 text-xs transition-colors ${
-                                                route().current(
-                                                    "admin.account.*"
-                                                )
+                                            className={`admin-topbar-user-item flex items-center gap-2.5 px-3.5 py-2 text-xs transition-colors ${route().current(
+                                                "admin.account.*"
+                                            )
                                                     ? "font-medium text-[var(--text)]"
                                                     : "text-[var(--text-muted)]"
-                                            }`}
+                                                }`}
                                         >
                                             <HiOutlineUserCircle className="w-4 h-4 shrink-0" />
                                             <span>Account Settings</span>

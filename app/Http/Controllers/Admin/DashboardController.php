@@ -94,21 +94,21 @@ class DashboardController extends Controller
             ];
         }
 
-        $totalViews = PortfolioView::query()
-            ->where('portfolio_user_id', $portfolioUserId)
-            ->count();
-
         $summary = PortfolioView::query()
             ->where('portfolio_user_id', $portfolioUserId)
-            ->where('viewed_at', '>=', $startAt)
             ->toBase()
-            ->selectRaw('COUNT(*) as range_views, COUNT(DISTINCT ip_hash) as unique_visitors')
+            ->selectRaw(
+                'COUNT(*) as total_views, SUM(CASE WHEN viewed_at >= ? THEN 1 ELSE 0 END) as range_views, COUNT(DISTINCT CASE WHEN viewed_at >= ? THEN ip_hash ELSE NULL END) as unique_visitors',
+                [$startAt, $startAt]
+            )
             ->first();
 
+        $totalViews = (int) ($summary->total_views ?? 0);
         $rangeViews = (int) ($summary->range_views ?? 0);
         $uniqueVisitors = (int) ($summary->unique_visitors ?? 0);
 
-        $counts = array_fill(0, count($buckets), 0);
+        $bucketCount = count($buckets);
+        $counts = array_fill(0, $bucketCount, 0);
 
         if ($rangeViews > 0) {
             $rawTimestamps = PortfolioView::query()
@@ -117,18 +117,29 @@ class DashboardController extends Controller
                 ->toBase()
                 ->pluck('viewed_at');
 
+            $firstStartTs = $buckets[0]['startTs'];
+            $lastEndTs = $buckets[$bucketCount - 1]['endTs'];
+
             foreach ($rawTimestamps as $rawViewedAt) {
                 $timestamp = is_numeric($rawViewedAt)
                     ? (int) $rawViewedAt
                     : strtotime((string) $rawViewedAt);
 
-                if ($timestamp === false) {
+                if ($timestamp === false || $timestamp < $firstStartTs || $timestamp >= $lastEndTs) {
                     continue;
                 }
 
-                foreach ($buckets as $index => $bucket) {
-                    if ($timestamp >= $bucket['startTs'] && $timestamp < $bucket['endTs']) {
-                        $counts[$index]++;
+                // Binary search for the matching bucket in O(log M)
+                $low = 0;
+                $high = $bucketCount - 1;
+                while ($low <= $high) {
+                    $mid = ($low + $high) >> 1;
+                    if ($timestamp < $buckets[$mid]['startTs']) {
+                        $high = $mid - 1;
+                    } elseif ($timestamp >= $buckets[$mid]['endTs']) {
+                        $low = $mid + 1;
+                    } else {
+                        $counts[$mid]++;
                         break;
                     }
                 }
@@ -159,12 +170,6 @@ class DashboardController extends Controller
             'series' => $series,
         ];
     }
-
-    /**
-     * Generate contiguous time buckets for the selected range.
-     *
-     * @return array<int, array<string, mixed>>
-     */
     private function createBuckets(CarbonImmutable $now, string $range): array
     {
         $config = match ($range) {

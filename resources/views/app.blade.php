@@ -54,16 +54,24 @@
             <meta inertia="twitter:image" property="twitter:image" content="{{ $defaultSeo['image'] }}">
         @endif
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,600;1,700&display=swap" rel="stylesheet" />
+        <!-- Fonts (non-render-blocking) -->
+        <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" media="print" onload="this.media='all'" />
+        <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" /></noscript>
+
+        @if(request()->is('admin*'))
+            <link rel="preconnect" href="https://fonts.googleapis.com">
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,600;1,700&display=swap" media="print" onload="this.media='all'" />
+            <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,600;1,700&display=swap" /></noscript>
+        @endif
+
         <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
-        <!-- Devicon - Technology Icons (Pinned Version: SEC-15) -->
-        <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css" crossorigin="anonymous" />
+        <!-- Devicon - Technology Icons (Pinned Version: SEC-15, non-render-blocking) -->
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css" crossorigin="anonymous" media="print" onload="this.media='all'" />
+        <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css" crossorigin="anonymous" /></noscript>
 
         <!-- Scripts -->
         @routes(auth()->check() && request()->is('admin*') ? null : 'public')

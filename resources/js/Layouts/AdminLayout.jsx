@@ -1,3 +1,7 @@
+import "../../css/admin/tokens.css";
+import "../../css/admin/shell.css";
+import "../../css/admin/components.css";
+import "../../css/admin/overrides.css";
 import { useEffect, useRef, useState } from "react";
 import { router, usePage } from "@inertiajs/react";
 import Sidebar from "@/Components/Admin/Sidebar";
@@ -136,12 +140,11 @@ export default function AdminLayout({ title = "Dashboard", children }) {
                 >
                     <div className="flex items-start gap-3 min-w-0">
                         <div
-                            className={`mt-0.5 w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${
-                                toast.type === "error" ||
-                                toast.title === "Deleted"
+                            className={`mt-0.5 w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${toast.type === "error" ||
+                                    toast.title === "Deleted"
                                     ? "bg-red-500/10 border-red-500/25 text-red-400"
                                     : "bg-emerald-500/10 border-emerald-500/25 text-emerald-400"
-                            }`}
+                                }`}
                         >
                             {toast.type === "error" ? (
                                 <HiOutlineExclamationCircle className="w-4 h-4" />

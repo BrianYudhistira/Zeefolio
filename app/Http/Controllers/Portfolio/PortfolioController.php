@@ -167,15 +167,22 @@ class PortfolioController extends Controller
             }
 
             $userAgent = substr((string) $request->userAgent(), 0, 255);
+            $viewedAt = now();
 
-            PortfolioView::create([
-                'portfolio_user_id' => $portfolioUserId,
-                'page' => $page,
-                'project_id' => $projectId,
-                'ip_hash' => $ipHash,
-                'user_agent' => $userAgent ?: null,
-                'viewed_at' => now(),
-            ]);
+            defer(function () use ($portfolioUserId, $page, $projectId, $ipHash, $userAgent, $viewedAt) {
+                try {
+                    PortfolioView::create([
+                        'portfolio_user_id' => $portfolioUserId,
+                        'page' => $page,
+                        'project_id' => $projectId,
+                        'ip_hash' => $ipHash,
+                        'user_agent' => $userAgent ?: null,
+                        'viewed_at' => $viewedAt,
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::warning('Failed to record portfolio view: ' . $e->getMessage());
+                }
+            });
         } catch (\Throwable $e) {
             Log::warning('Failed to record portfolio view: ' . $e->getMessage());
         }

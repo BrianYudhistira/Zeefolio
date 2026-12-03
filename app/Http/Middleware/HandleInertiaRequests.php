@@ -11,6 +11,7 @@ use App\Services\RolePermissionService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -151,35 +152,41 @@ class HandleInertiaRequests extends Middleware
         try {
             $logService = app(LogService::class);
 
-            if (! UserNotification::withTrashed()->where('user_id', $user->id)->exists()) {
-                $seedLogs = Log::query()
-                    ->where('user_id', $user->id)
-                    ->whereIn('module', ['Skills', 'Portfolio', 'Users'])
-                    ->latest('id')
-                    ->limit(8)
-                    ->get();
+            $seedCacheKey = "user_notifications_seeded:{$user->id}";
 
-                $rows = [];
-                foreach ($seedLogs->reverse() as $seedLog) {
-                    $timestamp = $seedLog->created_at ?? now();
-                    $rows[] = [
-                        'user_id' => $user->id,
-                        'actor_id' => $seedLog->user_id,
-                        'module' => $seedLog->module,
-                        'type' => $seedLog->type ?: 'info',
-                        'title' => ($seedLog->module ?: 'System') . ' Activity',
-                        'message' => $seedLog->message,
-                        'action_url' => $logService->resolveActionUrl($seedLog->module, (string) $seedLog->message),
-                        'is_popup_hidden' => false,
-                        'read_at' => null,
-                        'created_at' => $timestamp,
-                        'updated_at' => $timestamp,
-                    ];
+            if (! Cache::get($seedCacheKey)) {
+                if (! UserNotification::withTrashed()->where('user_id', $user->id)->exists()) {
+                    $seedLogs = Log::query()
+                        ->where('user_id', $user->id)
+                        ->whereIn('module', ['Skills', 'Portfolio', 'Users'])
+                        ->latest('id')
+                        ->limit(8)
+                        ->get();
+
+                    $rows = [];
+                    foreach ($seedLogs->reverse() as $seedLog) {
+                        $timestamp = $seedLog->created_at ?? now();
+                        $rows[] = [
+                            'user_id' => $user->id,
+                            'actor_id' => $seedLog->user_id,
+                            'module' => $seedLog->module,
+                            'type' => $seedLog->type ?: 'info',
+                            'title' => ($seedLog->module ?: 'System') . ' Activity',
+                            'message' => $seedLog->message,
+                            'action_url' => $logService->resolveActionUrl($seedLog->module, (string) $seedLog->message),
+                            'is_popup_hidden' => false,
+                            'read_at' => null,
+                            'created_at' => $timestamp,
+                            'updated_at' => $timestamp,
+                        ];
+                    }
+
+                    if (! empty($rows)) {
+                        UserNotification::insert($rows);
+                    }
                 }
 
-                if (! empty($rows)) {
-                    UserNotification::insert($rows);
-                }
+                Cache::forever($seedCacheKey, true);
             }
 
             return UserNotification::with('actor:id,name,username')

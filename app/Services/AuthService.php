@@ -66,7 +66,14 @@ class AuthService
             }
 
             if ($photo instanceof UploadedFile) {
-                $photoPath = $photo->store('users/photos', 'public');
+                $photoPath = app(ImageOptimizationService::class)->storeOptimizedWebp(
+                    $photo,
+                    'users/photos',
+                    512,
+                    512,
+                    82,
+                    'public'
+                );
                 if (! $photoPath) {
                     throw new \RuntimeException('Failed to store uploaded profile photo.');
                 }

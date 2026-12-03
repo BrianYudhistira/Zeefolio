@@ -56,10 +56,10 @@ export default function HomeSection({ home }) {
                             distance={60}
                             direction="horizontal"
                             reverse={true}
-                            duration={1.2}
+                            duration={0.8}
                             ease="power3.out"
-                            initialOpacity={0}
-                            animateOpacity
+                            initialOpacity={1}
+                            animateOpacity={false}
                             scale={1}
                             threshold={0.1}
                             delay={0.1}
@@ -79,10 +79,10 @@ export default function HomeSection({ home }) {
                             distance={60}
                             direction="horizontal"
                             reverse={true}
-                            duration={1.2}
+                            duration={0.8}
                             ease="power3.out"
-                            initialOpacity={0}
-                            animateOpacity
+                            initialOpacity={1}
+                            animateOpacity={false}
                             scale={1}
                             threshold={0.1}
                             delay={0.2}
@@ -104,10 +104,10 @@ export default function HomeSection({ home }) {
                             distance={50}
                             direction="vertical"
                             reverse={false}
-                            duration={1.2}
+                            duration={0.8}
                             ease="power3.out"
-                            initialOpacity={0}
-                            animateOpacity
+                            initialOpacity={1}
+                            animateOpacity={false}
                             scale={1}
                             threshold={0.1}
                             delay={0.3}
@@ -122,10 +122,10 @@ export default function HomeSection({ home }) {
                             distance={40}
                             direction="vertical"
                             reverse={false}
-                            duration={1.2}
+                            duration={0.8}
                             ease="power3.out"
-                            initialOpacity={0}
-                            animateOpacity
+                            initialOpacity={1}
+                            animateOpacity={false}
                             scale={1}
                             threshold={0}
                             delay={0.4}
@@ -203,10 +203,10 @@ export default function HomeSection({ home }) {
                             distance={60}
                             direction="horizontal"
                             reverse={false}
-                            duration={1.4}
+                            duration={0.9}
                             ease="power3.out"
-                            initialOpacity={0}
-                            animateOpacity
+                            initialOpacity={1}
+                            animateOpacity={false}
                             scale={1}
                             threshold={0.1}
                             delay={0.2}
@@ -228,8 +228,12 @@ export default function HomeSection({ home }) {
                                                 <img
                                                     src={photoSrc}
                                                     alt={home.name || "Portrait"}
+                                                    width={400}
+                                                    height={500}
                                                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                                     loading="eager"
+                                                    fetchPriority="high"
+                                                    decoding="async"
                                                 />
                                             )}
                                             {/* Soft subtle bottom vignette for glass integration */}

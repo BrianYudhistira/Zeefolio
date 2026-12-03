@@ -334,9 +334,9 @@ class PortfolioService
             ])->filter(fn ($value) => $value !== null)->all());
 
             foreach ([
-                'logo' => ['column' => 'logo_path', 'directory' => 'portfolios/logos'],
-                'image' => ['column' => 'image_path', 'directory' => 'portfolios/images'],
-                'cv' => ['column' => 'cv_path', 'directory' => 'portfolios/cvs'],
+                'logo' => ['column' => 'logo_path', 'directory' => 'portfolios/logos', 'is_image' => true, 'max_w' => 512, 'max_h' => 512, 'quality' => 85],
+                'image' => ['column' => 'image_path', 'directory' => 'portfolios/images', 'is_image' => true, 'max_w' => 800, 'max_h' => 1000, 'quality' => 82],
+                'cv' => ['column' => 'cv_path', 'directory' => 'portfolios/cvs', 'is_image' => false],
             ] as $input => $fileConfig) {
                 if (! isset($data[$input]) || ! $data[$input] instanceof UploadedFile) {
                     continue;
@@ -344,7 +344,17 @@ class PortfolioService
 
                 $column = $fileConfig['column'];
                 $oldFiles[] = $homeSection->getRawOriginal($column) ?? $homeSection->{$column};
-                $newPath = $data[$input]->store($fileConfig['directory'], 'public');
+
+                $newPath = $fileConfig['is_image']
+                    ? app(ImageOptimizationService::class)->storeOptimizedWebp(
+                        $data[$input],
+                        $fileConfig['directory'],
+                        $fileConfig['max_w'],
+                        $fileConfig['max_h'],
+                        $fileConfig['quality'],
+                        'public'
+                    )
+                    : $data[$input]->store($fileConfig['directory'], 'public');
 
                 if (! $newPath) {
                     throw new \RuntimeException("Failed to store {$input} file.");
