@@ -1,13 +1,5 @@
 export { ROLE_CONFIG, getRoleConfig } from "./roleHelpers";
 
-export const PROFICIENCY_LABELS = {
-    1: "Beginner",
-    2: "Elementary",
-    3: "Intermediate",
-    4: "Advanced",
-    5: "Expert",
-};
-
 export const STATUS_CONFIG = {
     active: {
         label: "Active",

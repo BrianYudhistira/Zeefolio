@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Head, router, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import AdminModal from "@/Components/UI/AdminModal";
@@ -7,9 +7,10 @@ import SearchInput from "@/Components/UI/SearchInput";
 import EmptyState from "@/Components/UI/EmptyState";
 import ConfirmDeleteModal from "@/Components/UI/ConfirmDeleteModal";
 import SkillRowItem from "@/Components/Admin/Skills/SkillRowItem";
-import SkillFormModal from "@/Components/Admin/Skills/SkillFormModal";
+import SkillFormCard from "@/Components/Admin/Skills/SkillFormCard";
 import SkillCategoryDisplayCard from "@/Components/Admin/Skills/SkillCategoryDisplayCard";
 import CustomCategoryModal from "@/Components/Admin/Shared/CustomCategoryModal";
+import { useConfirmDelete } from "@/Hooks/useConfirmDelete";
 
 export default function SkillsIndex({
     skills = [],
@@ -19,8 +20,13 @@ export default function SkillsIndex({
 }) {
     const [search, setSearch] = useState("");
     const [mobileAddOpen, setMobileAddOpen] = useState(false);
-    const [skillToDelete, setSkillToDelete] = useState(null);
-    const [deleting, setDeleting] = useState(false);
+    const {
+        target: skillToDelete,
+        deleting,
+        requestDelete: setSkillToDelete,
+        cancelDelete: clearSkillToDelete,
+        confirmDelete: runDeleteSkill,
+    } = useConfirmDelete();
     const [updatingSkillId, setUpdatingSkillId] = useState(null);
     const [formResetKey, setFormResetKey] = useState(0);
     const [categoryModalOpen, setCategoryModalOpen] = useState(false);
@@ -44,17 +50,19 @@ export default function SkillsIndex({
         setData("mode", newMode);
     };
 
-    const existingTechIds = new Set(skills.map((s) => s.tech_stack_id));
-    const availableTechStacks = techStacks.filter(
-        (ts) => !existingTechIds.has(ts.id)
-    );
+    const availableTechStacks = useMemo(() => {
+        const existingTechIds = new Set(skills.map((s) => s.tech_stack_id));
+        return techStacks.filter((ts) => !existingTechIds.has(ts.id));
+    }, [skills, techStacks]);
 
-    const filteredSkills = skills.filter((item) => {
+    const filteredSkills = useMemo(() => {
         const q = search.toLowerCase();
-        const name = item.tech_stack?.name?.toLowerCase() || "";
-        const cat = item.tech_stack?.category?.name?.toLowerCase() || "";
-        return name.includes(q) || cat.includes(q);
-    });
+        return skills.filter((item) => {
+            const name = item.tech_stack?.name?.toLowerCase() || "";
+            const cat = item.tech_stack?.category?.name?.toLowerCase() || "";
+            return name.includes(q) || cat.includes(q);
+        });
+    }, [skills, search]);
 
     const handleAdd = (e) => {
         e.preventDefault();
@@ -91,15 +99,7 @@ export default function SkillsIndex({
 
     const confirmDelete = () => {
         if (!skillToDelete) return;
-        setDeleting(true);
-
-        router.delete(route("admin.skills.destroy", skillToDelete.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                setSkillToDelete(null);
-            },
-            onFinish: () => setDeleting(false),
-        });
+        runDeleteSkill(route("admin.skills.destroy", skillToDelete.id));
     };
 
     return (
@@ -108,7 +108,7 @@ export default function SkillsIndex({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start pb-20 lg:pb-0">
                 <div className="hidden lg:block lg:col-span-4">
-                    <SkillFormModal
+                    <SkillFormCard
                         mode={data.mode}
                         onSwitchMode={switchMode}
                         availableTechStacks={availableTechStacks}
@@ -131,8 +131,8 @@ export default function SkillsIndex({
                     />
 
                     <div className="admin-card rounded-xl border overflow-hidden">
-                        <div className="p-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <h2 className="text-sm font-semibold text-zinc-100">
+                        <div className="p-4 border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <h2 className="text-sm font-semibold text-[var(--text)]">
                                 Your Skills ({filteredSkills.length})
                             </h2>
                             <SearchInput
@@ -153,7 +153,7 @@ export default function SkillsIndex({
                                 onAction={search ? () => setSearch("") : null}
                             />
                         ) : (
-                            <div className="divide-y divide-zinc-800">
+                            <div className="divide-y divide-[var(--border)]">
                                 {filteredSkills.map((skill) => (
                                     <SkillRowItem
                                         key={skill.id}
@@ -186,7 +186,7 @@ export default function SkillsIndex({
                 maxWidthClass="sm:max-w-md"
                 preventClose={processing}
             >
-                <SkillFormModal
+                <SkillFormCard
                     mode={data.mode}
                     onSwitchMode={switchMode}
                     availableTechStacks={availableTechStacks}
@@ -208,7 +208,7 @@ export default function SkillsIndex({
                     skillToDelete ? (
                         <>
                             Are you sure you want to remove{" "}
-                            <span className="text-zinc-200 font-medium">
+                            <span className="text-[var(--text)] font-medium">
                                 {skillToDelete.tech_stack?.name}
                             </span>{" "}
                             from your active skills?
@@ -217,7 +217,7 @@ export default function SkillsIndex({
                 }
                 confirmLabel="Remove Skill"
                 processing={deleting}
-                onClose={() => setSkillToDelete(null)}
+                onClose={clearSkillToDelete}
                 onConfirm={confirmDelete}
             />
 

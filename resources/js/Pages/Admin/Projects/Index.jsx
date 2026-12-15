@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Head, router, useForm } from "@inertiajs/react";
+import { useMemo, useState } from "react";
+import { Head, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import MobileFab from "@/Components/Admin/MobileFab";
 import { HiOutlinePlus, HiOutlineTag } from "react-icons/hi2";
 import { mapProjectShowcases } from "@/Utils/projectHelpers";
+import { toggleArrayItem } from "@/Utils/arrayHelpers";
+import { useConfirmDelete } from "@/Hooks/useConfirmDelete";
+import { useObjectUrlPreview } from "@/Hooks/useObjectUrlPreview";
 import ConfirmDeleteModal from "@/Components/UI/ConfirmDeleteModal";
 import SearchInput from "@/Components/UI/SearchInput";
 import EmptyState from "@/Components/UI/EmptyState";
@@ -28,20 +31,20 @@ export default function ProjectsIndex({
     const [editingItem, setEditingItem] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState("general");
-    const [imagePreview, setImagePreview] = useState(null);
-    const [projectToDelete, setProjectToDelete] = useState(null);
-    const [deleting, setDeleting] = useState(false);
+    const {
+        preview: imagePreview,
+        selectFile: selectCoverPreview,
+        resetPreview: resetCoverPreview,
+        revokeCurrent: revokeCoverBlob,
+    } = useObjectUrlPreview(null);
+    const {
+        target: projectToDelete,
+        deleting,
+        requestDelete: setProjectToDelete,
+        cancelDelete: cancelProjectDelete,
+        confirmDelete: runDeleteProject,
+    } = useConfirmDelete();
     const [categoryModalOpen, setCategoryModalOpen] = useState(false);
-    const coverBlobRef = useRef(null);
-
-    const revokeCoverBlob = () => {
-        if (coverBlobRef.current) {
-            URL.revokeObjectURL(coverBlobRef.current);
-            coverBlobRef.current = null;
-        }
-    };
-
-    useEffect(() => revokeCoverBlob, []);
 
     const availableCategories =
         projectCategories.length > 0
@@ -85,25 +88,26 @@ export default function ProjectsIndex({
             showcases: [],
         });
 
-    const filteredProjects = projects.filter((p) => {
-        if (
-            filterType !== "all" &&
-            p.project_type?.toLowerCase() !== filterType.toLowerCase()
-        ) {
-            return false;
-        }
+    const filteredProjects = useMemo(() => {
         const q = search.toLowerCase();
-        return (
-            p.title?.toLowerCase().includes(q) ||
-            p.description?.toLowerCase().includes(q)
-        );
-    });
+        return projects.filter((p) => {
+            if (
+                filterType !== "all" &&
+                p.project_type?.toLowerCase() !== filterType.toLowerCase()
+            ) {
+                return false;
+            }
+            return (
+                p.title?.toLowerCase().includes(q) ||
+                p.description?.toLowerCase().includes(q)
+            );
+        });
+    }, [projects, filterType, search]);
 
     const openCreate = (initialTab = "general") => {
-        revokeCoverBlob();
+        resetCoverPreview(null);
         setEditingItem(null);
         clearErrors();
-        setImagePreview(null);
         setActiveTab(initialTab);
         setData({
             title: "",
@@ -125,10 +129,9 @@ export default function ProjectsIndex({
     };
 
     const openEdit = (project, initialTab = "general") => {
-        revokeCoverBlob();
+        resetCoverPreview(project.image_url || null);
         setEditingItem(project);
         clearErrors();
-        setImagePreview(project.image_url || null);
         setActiveTab(initialTab);
         const currentType =
             project.project_type || availableCategories[0]?.slug || "website";
@@ -155,26 +158,13 @@ export default function ProjectsIndex({
     };
 
     const toggleTechStack = (id) => {
-        const exists = data.tech_stack_ids.includes(id);
-        setData(
-            "tech_stack_ids",
-            exists
-                ? data.tech_stack_ids.filter((item) => item !== id)
-                : [...data.tech_stack_ids, id]
-        );
+        setData("tech_stack_ids", toggleArrayItem(data.tech_stack_ids, id));
     };
 
     const handleImageChange = (e) => {
         const file = e.target.files?.[0] || null;
         setData("image", file);
-        revokeCoverBlob();
-        if (file) {
-            const url = URL.createObjectURL(file);
-            coverBlobRef.current = url;
-            setImagePreview(url);
-        } else {
-            setImagePreview(editingItem?.image_url || null);
-        }
+        selectCoverPreview(file, editingItem?.image_url || null);
     };
 
     const handleSubmit = (e) => {
@@ -215,15 +205,7 @@ export default function ProjectsIndex({
 
     const confirmDelete = () => {
         if (!projectToDelete) return;
-        setDeleting(true);
-
-        router.delete(route("admin.projects.destroy", projectToDelete.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                setProjectToDelete(null);
-            },
-            onFinish: () => setDeleting(false),
-        });
+        runDeleteProject(route("admin.projects.destroy", projectToDelete.id));
     };
 
     const hasActiveFilter = filterType !== "all" || search.trim() !== "";
@@ -371,7 +353,7 @@ export default function ProjectsIndex({
                     projectToDelete ? (
                         <>
                             Are you sure you want to delete{" "}
-                            <span className="text-zinc-200 font-medium">
+                            <span className="text-[var(--text)] font-medium">
                                 {projectToDelete.title}
                             </span>{" "}
                             and all of its showcase images?
@@ -380,7 +362,7 @@ export default function ProjectsIndex({
                 }
                 confirmLabel="Delete Project"
                 processing={deleting}
-                onClose={() => setProjectToDelete(null)}
+                onClose={cancelProjectDelete}
                 onConfirm={confirmDelete}
             />
 

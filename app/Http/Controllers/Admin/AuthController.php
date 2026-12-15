@@ -1,18 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\AccountSuspendedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
-use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
+use App\Services\AuthService;
+use App\Services\LogService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Services\AuthService;
-use App\Services\LogService;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class AuthController extends Controller
 {
@@ -49,21 +52,26 @@ class AuthController extends Controller
             );
 
             return Inertia::location(redirect()->intended(route('admin.dashboard'))->getTargetUrl());
-        } catch (AuthenticationException $e) {
-            $isSuspended = $e->getMessage() === 'Your account has been suspended.';
-
+        } catch (AccountSuspendedException) {
             $this->logService->warningLog(
                 'Auth',
-                $isSuspended
-                    ? 'Suspended account login attempt for email: '.$credentials['email']
-                    : 'Failed admin login attempt for email: '.$credentials['email'],
+                'Suspended account login attempt for email: '.$credentials['email'],
             );
 
             return back()
                 ->withErrors([
-                    'email' => $isSuspended
-                        ? 'Your account has been suspended. Please contact an administrator.'
-                        : 'Invalid email or password.',
+                    'email' => 'Your account has been suspended. Please contact an administrator.',
+                ])
+                ->onlyInput('email');
+        } catch (AuthenticationException) {
+            $this->logService->warningLog(
+                'Auth',
+                'Failed admin login attempt for email: '.$credentials['email'],
+            );
+
+            return back()
+                ->withErrors([
+                    'email' => 'Invalid email or password.',
                 ])
                 ->onlyInput('email');
         }

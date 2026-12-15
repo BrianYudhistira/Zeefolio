@@ -1,16 +1,15 @@
 import { useState } from "react";
-import { Head, router, useForm } from "@inertiajs/react";
+import { Head, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import MobileFab from "@/Components/Admin/MobileFab";
-import {
-    HiOutlineShieldCheck,
-    HiOutlineKey,
-} from "react-icons/hi2";
+import { HiOutlineShieldCheck, HiOutlineKey } from "react-icons/hi2";
 import ConfirmDeleteModal from "@/Components/UI/ConfirmDeleteModal";
+import PillTabs from "@/Components/UI/PillTabs";
 import RolesMatrixSection from "@/Components/Admin/Roles/RolesMatrixSection";
 import RoleFormModal from "@/Components/Admin/Roles/RoleFormModal";
 import PermissionsCrudSection from "@/Components/Admin/Roles/PermissionsCrudSection";
 import PermissionFormModal from "@/Components/Admin/Roles/PermissionFormModal";
+import { useConfirmDelete } from "@/Hooks/useConfirmDelete";
 
 export default function RolesPermissionsIndex({
     roles = [],
@@ -31,8 +30,13 @@ export default function RolesPermissionsIndex({
     const [editingPermission, setEditingPermission] = useState(null);
 
     // Delete Confirmation State
-    const [deleteTarget, setDeleteTarget] = useState(null); // { type: "role" | "permission", item }
-    const [deleting, setDeleting] = useState(false);
+    const {
+        target: deleteTarget,
+        deleting,
+        requestDelete: setDeleteTarget,
+        cancelDelete: cancelDeleteTarget,
+        confirmDelete: runDeleteTarget,
+    } = useConfirmDelete(); // { type: "role" | "permission", item }
 
     const selectedRole =
         roles.find((r) => r.id === selectedRoleId) || roles[0] || null;
@@ -153,7 +157,6 @@ export default function RolesPermissionsIndex({
 
     const confirmDelete = () => {
         if (!deleteTarget) return;
-        setDeleting(true);
 
         const isRole = deleteTarget.type === "role";
         const deletedId = deleteTarget.item.id;
@@ -161,16 +164,13 @@ export default function RolesPermissionsIndex({
             ? route("admin.roles.destroy", deletedId)
             : route("admin.permissions.destroy", deletedId);
 
-        router.delete(targetRoute, {
-            preserveScroll: true,
+        runDeleteTarget(targetRoute, {
             onSuccess: () => {
                 if (isRole && selectedRoleId === deletedId) {
                     const fallbackRole = roles.find((r) => r.id !== deletedId);
                     setSelectedRoleId(fallbackRole?.id || null);
                 }
-                setDeleteTarget(null);
             },
-            onFinish: () => setDeleting(false),
         });
     };
 
@@ -186,47 +186,34 @@ export default function RolesPermissionsIndex({
                             <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 border border-amber-500/25 text-amber-300">
                                 Access Control
                             </span>
-                            <h2 className="text-xs sm:text-sm font-semibold text-zinc-100">
+                            <h2 className="text-xs sm:text-sm font-semibold text-[var(--text)]">
                                 Roles & Access
                             </h2>
                         </div>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-xs text-[var(--text-muted)]">
                             Create custom roles and choose what each role can view or edit.
                         </p>
                     </div>
 
-                    <div
-                        role="tablist"
-                        aria-label="Access control sections"
-                        className="admin-pill-track grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-xl border w-full sm:w-auto shrink-0"
-                    >
-                        <button
-                            type="button"
-                            role="tab"
-                            aria-selected={activeSection === "roles"}
-                            onClick={() => setActiveSection("roles")}
-                            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${activeSection === "roles"
-                                    ? "admin-pill-active"
-                                    : "admin-pill-inactive"
-                                }`}
-                        >
-                            <HiOutlineShieldCheck className="w-4 h-4" />
-                            <span>Roles ({roles.length})</span>
-                        </button>
-                        <button
-                            type="button"
-                            role="tab"
-                            aria-selected={activeSection === "permissions"}
-                            onClick={() => setActiveSection("permissions")}
-                            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${activeSection === "permissions"
-                                    ? "admin-pill-active"
-                                    : "admin-pill-inactive"
-                                }`}
-                        >
-                            <HiOutlineKey className="w-4 h-4" />
-                            <span>Permissions ({permissions.length})</span>
-                        </button>
-                    </div>
+                    <PillTabs
+                        ariaLabel="Access control sections"
+                        value={activeSection}
+                        onChange={setActiveSection}
+                        className="grid grid-cols-2 sm:flex w-full sm:w-auto shrink-0"
+                        buttonClassName="px-3 py-2 sm:py-1.5"
+                        tabs={[
+                            {
+                                value: "roles",
+                                label: `Roles (${roles.length})`,
+                                icon: HiOutlineShieldCheck,
+                            },
+                            {
+                                value: "permissions",
+                                label: `Permissions (${permissions.length})`,
+                                icon: HiOutlineKey,
+                            },
+                        ]}
+                    />
                 </div>
 
                 {activeSection === "roles" ? (
@@ -301,11 +288,11 @@ export default function RolesPermissionsIndex({
                         deleteTarget.type === "role" ? (
                             <>
                                 Are you sure you want to delete the custom role{" "}
-                                <span className="text-zinc-200 font-medium">
+                                <span className="text-[var(--text)] font-medium">
                                     {deleteTarget.item.name}
                                 </span>
                                 ? Any accounts assigned to this role will be reassigned to the default{" "}
-                                <span className="text-zinc-200 font-medium">
+                                <span className="text-[var(--text)] font-medium">
                                     member
                                 </span>{" "}
                                 role.
@@ -313,7 +300,7 @@ export default function RolesPermissionsIndex({
                         ) : (
                             <>
                                 Are you sure you want to delete permission{" "}
-                                <span className="text-zinc-200 font-mono font-medium">
+                                <span className="text-[var(--text)] font-mono font-medium">
                                     {deleteTarget.item.name}
                                 </span>
                                 ? It will be detached from all roles.
@@ -323,7 +310,7 @@ export default function RolesPermissionsIndex({
                 }
                 confirmLabel="Delete"
                 processing={deleting}
-                onClose={() => setDeleteTarget(null)}
+                onClose={cancelDeleteTarget}
                 onConfirm={confirmDelete}
             />
         </>

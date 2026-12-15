@@ -1,19 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
-use App\Models\Log;
+use App\Http\Resources\Admin\SharedUserResource;
 use App\Models\User;
-use App\Models\UserNotification;
-use App\Services\LogService;
 use App\Services\PortfolioService;
 use App\Services\RolePermissionService;
-use Closure;
+use App\Services\UserNotificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log as LaravelLog;
 use Inertia\Middleware;
-use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -24,37 +22,11 @@ class HandleInertiaRequests extends Middleware
      */
     protected $rootView = 'app';
 
-    /**
-     * Handle the incoming request and enforce active account status (SEC-03).
-     */
-    public function handle(Request $request, Closure $next): Response
-    {
-        if ($request->user()?->status === 'banned') {
-            $bannedUser = $request->user();
-            try {
-                app(LogService::class)->warningLog(
-                    'Security',
-                    "Force-logged out banned user @{$bannedUser->username} (ID: {$bannedUser->id})",
-                    ['user_id' => $bannedUser->id]
-                );
-            } catch (\Throwable) {
-                // Ignore logging failure during forced logout
-            }
-
-            Auth::guard('web')->logout();
-
-            if ($request->hasSession()) {
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-            }
-
-            return redirect()->route('admin.login')->withErrors([
-                'email' => 'Your account has been suspended. Please contact an administrator.',
-            ]);
-        }
-
-        return parent::handle($request, $next);
-    }
+    public function __construct(
+        protected RolePermissionService $rolePermissionService,
+        protected PortfolioService $portfolioService,
+        protected UserNotificationService $userNotificationService,
+    ) {}
 
     /**
      * Determine the current asset version.
@@ -72,59 +44,8 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
-        $sharedUser = null;
-
-        if ($user) {
-            try {
-                app(RolePermissionService::class)->ensureBootstrapped();
-            } catch (\Throwable) {
-                // Fallback if DB is unreachable
-            }
-
-            try {
-                $user->loadMissing('roles.permissions', 'permissions');
-
-                if ($user->roles->isEmpty()) {
-                    $user->assignRole(RolePermissionService::defaultRole());
-                    $user->load('roles.permissions');
-                }
-
-                $roleNames = $user->roles->pluck('name')->values()->all();
-                $permissionNames = $user->getAllPermissions()->pluck('name')->values()->all();
-            } catch (\Throwable) {
-                $roleNames = [RolePermissionService::defaultRole()];
-                $permissionNames = [];
-            }
-
-            try {
-                $portfolioMeta = app(PortfolioService::class)->getUserPortfolioMeta($user);
-                $portfolioSlug = $portfolioMeta['slug'];
-                $portfolioIsActive = (bool) $portfolioMeta['is_active'];
-            } catch (\Throwable) {
-                $portfolioSlug = $user->username ?: 'brian-yudhistira';
-                $portfolioIsActive = false;
-            }
-
-            $sharedUser = [
-                'id' => $user->id,
-                'name' => $user->name,
-                'username' => $user->username,
-                'email' => $user->email,
-                'role' => $roleNames[0] ?? RolePermissionService::defaultRole(),
-                'status' => $user->status,
-                'bio' => $user->bio,
-                'photo_path' => $user->photo_path,
-                'photo_url' => $user->photo_url,
-                'email_verified_at' => $user->email_verified_at,
-                'last_login_at' => $user->last_login_at,
-                'ip_address' => $user->ip_address,
-                'location' => $user->location,
-                'role_names' => $roleNames,
-                'permission_names' => $permissionNames,
-                'portfolio_slug' => $portfolioSlug,
-                'portfolio_is_active' => $portfolioIsActive,
-            ];
-        }
+        $sharedUser = $user ? $this->buildSharedUser($user) : null;
+        $isAdminRoute = $request->is('admin', 'admin/*');
 
         return [
             ...parent::share($request),
@@ -136,71 +57,81 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
-            'notifications' => fn () => $user
-                ? $this->resolveUserNotifications($user)
+            'notifications' => fn () => ($user && $isAdminRoute)
+                ? $this->safeFetchNotifications($user)
                 : [],
         ];
     }
 
     /**
-     * Fetch user notifications from the dedicated `user_notifications` table.
-     *
-     * @return array<int, array<string, mixed>>
+     * @return array<string, mixed>
      */
-    protected function resolveUserNotifications(User $user): array
+    protected function buildSharedUser(User $user): array
     {
         try {
-            $logService = app(LogService::class);
+            $this->rolePermissionService->ensureBootstrapped();
+        } catch (\Throwable $e) {
+            LaravelLog::warning('RBAC bootstrap check failed while sharing Inertia props.', [
+                'user_id' => $user->id,
+                'exception' => $e->getMessage(),
+            ]);
+        }
 
-            $seedCacheKey = "user_notifications_seeded:{$user->id}";
+        try {
+            $user->loadMissing('roles.permissions', 'permissions');
 
-            if (! Cache::get($seedCacheKey)) {
-                if (! UserNotification::withTrashed()->where('user_id', $user->id)->exists()) {
-                    $seedLogs = Log::query()
-                        ->where('user_id', $user->id)
-                        ->whereIn('module', ['Skills', 'Portfolio', 'Users'])
-                        ->latest('id')
-                        ->limit(8)
-                        ->get();
-
-                    $rows = [];
-                    foreach ($seedLogs->reverse() as $seedLog) {
-                        $timestamp = $seedLog->created_at ?? now();
-                        $rows[] = [
-                            'user_id' => $user->id,
-                            'actor_id' => $seedLog->user_id,
-                            'module' => $seedLog->module,
-                            'type' => $seedLog->type ?: 'info',
-                            'title' => ($seedLog->module ?: 'System') . ' Activity',
-                            'message' => $seedLog->message,
-                            'action_url' => $logService->resolveActionUrl($seedLog->module, (string) $seedLog->message),
-                            'is_popup_hidden' => false,
-                            'read_at' => null,
-                            'created_at' => $timestamp,
-                            'updated_at' => $timestamp,
-                        ];
-                    }
-
-                    if (! empty($rows)) {
-                        UserNotification::insert($rows);
-                    }
-                }
-
-                Cache::forever($seedCacheKey, true);
+            if ($user->roles->isEmpty()) {
+                $user->assignRole(RolePermissionService::defaultRole());
+                $user->load('roles.permissions');
             }
 
-            return UserNotification::with('actor:id,name,username')
-                ->where('user_id', $user->id)
-                ->where('is_popup_hidden', false)
-                ->latest('id')
-                ->limit(15)
-                ->get(['id', 'user_id', 'actor_id', 'module', 'type', 'title', 'message', 'action_url', 'is_popup_hidden', 'read_at', 'created_at'])
-                ->map(fn (UserNotification $n) => $n->toPayload($logService))
-                ->values()
-                ->all();
-        } catch (\Throwable) {
+            $roleNames = $user->roles->pluck('name')->values()->all();
+            $permissionNames = $user->getAllPermissions()->pluck('name')->values()->all();
+        } catch (\Throwable $e) {
+            LaravelLog::warning('Failed to resolve user roles/permissions for Inertia props.', [
+                'user_id' => $user->id,
+                'exception' => $e->getMessage(),
+            ]);
+            $roleNames = [RolePermissionService::defaultRole()];
+            $permissionNames = [];
+        }
+
+        try {
+            $portfolioMeta = $this->portfolioService->getUserPortfolioMeta($user);
+            $portfolioSlug = $portfolioMeta['slug'];
+            $portfolioIsActive = (bool) $portfolioMeta['is_active'];
+        } catch (\Throwable $e) {
+            LaravelLog::warning('Failed to resolve portfolio meta for Inertia props.', [
+                'user_id' => $user->id,
+                'exception' => $e->getMessage(),
+            ]);
+            $portfolioSlug = $user->username ?: (string) config('portfolio.default_slug');
+            $portfolioIsActive = false;
+        }
+
+        return SharedUserResource::fromSharedContext(
+            $user,
+            $roleNames,
+            $permissionNames,
+            $portfolioSlug,
+            $portfolioIsActive,
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function safeFetchNotifications(User $user): array
+    {
+        try {
+            return $this->userNotificationService->fetchPopupNotifications($user);
+        } catch (\Throwable $e) {
+            LaravelLog::warning('Failed to fetch shared popup notifications.', [
+                'user_id' => $user->id,
+                'exception' => $e->getMessage(),
+            ]);
+
             return [];
         }
     }
 }
-

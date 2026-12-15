@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
 const STORAGE_KEY = "zeefolio-admin-theme";
-const THEME_EVENT = "admin:theme-change";
 const TRANSITION_DURATION_MS = 420;
+
+const AdminThemeContext = createContext(null);
 
 function readStoredTheme() {
     if (typeof window === "undefined") return "dark";
@@ -15,7 +24,7 @@ function readStoredTheme() {
     }
 }
 
-export function useAdminTheme() {
+export function AdminThemeProvider({ children }) {
     const [theme, setTheme] = useState(readStoredTheme);
     const [isTransitioning, setIsTransitioning] = useState(false);
     const transitionTimerRef = useRef(null);
@@ -32,16 +41,7 @@ export function useAdminTheme() {
     }, [theme]);
 
     useEffect(() => {
-        const handleExternalThemeChange = (e) => {
-            const nextTheme = e?.detail;
-            if (nextTheme === "light" || nextTheme === "dark") {
-                setTheme((prev) => (prev === nextTheme ? prev : nextTheme));
-            }
-        };
-
-        window.addEventListener(THEME_EVENT, handleExternalThemeChange);
         return () => {
-            window.removeEventListener(THEME_EVENT, handleExternalThemeChange);
             if (transitionTimerRef.current) {
                 clearTimeout(transitionTimerRef.current);
             }
@@ -54,11 +54,7 @@ export function useAdminTheme() {
         }
 
         setIsTransitioning(true);
-        setTheme((prev) => {
-            const next = prev === "dark" ? "light" : "dark";
-            window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: next }));
-            return next;
-        });
+        setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
         transitionTimerRef.current = setTimeout(() => {
             setIsTransitioning(false);
@@ -66,10 +62,33 @@ export function useAdminTheme() {
         }, TRANSITION_DURATION_MS);
     }, []);
 
+    const value = useMemo(
+        () => ({
+            theme,
+            isLight: theme === "light",
+            isTransitioning,
+            toggleTheme,
+        }),
+        [theme, isTransitioning, toggleTheme]
+    );
+
+    return (
+        <AdminThemeContext.Provider value={value}>
+            {children}
+        </AdminThemeContext.Provider>
+    );
+}
+
+export function useAdminTheme() {
+    const ctx = useContext(AdminThemeContext);
+    if (ctx) {
+        return ctx;
+    }
+
     return {
-        theme,
-        isLight: theme === "light",
-        isTransitioning,
-        toggleTheme,
+        theme: readStoredTheme(),
+        isLight: readStoredTheme() === "light",
+        isTransitioning: false,
+        toggleTheme: () => {},
     };
 }

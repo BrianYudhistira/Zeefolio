@@ -6,13 +6,13 @@ use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\NotificationStreamController;
 use Illuminate\Support\Facades\Route;
 
-// ── Dashboard Overview ──
+// Dashboard Overview
 Route::get('/', fn () => redirect()->route('admin.dashboard'));
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('permission:dashboard.view')
     ->name('dashboard');
 
-// ── User Notifications (Page, SSE Stream, Read, Popup Dismiss, Soft Delete) ──
+// User Notifications (Page, SSE Stream, Read, Popup Dismiss, Soft Delete)
 Route::prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
     Route::get('/stream', [NotificationStreamController::class, 'index'])->name('stream');
@@ -24,7 +24,7 @@ Route::prefix('notifications')->name('notifications.')->group(function () {
     Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('destroy');
 });
 
-// ── Personal Account Settings ──
+// Personal Account Settings
 Route::prefix('account')->name('account.')->group(function () {
     Route::get('/', [AccountController::class, 'index'])->name('index');
     Route::post('/profile', [AccountController::class, 'updateProfile'])->name('profile');

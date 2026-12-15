@@ -3,9 +3,8 @@ import "../../css/admin/shell.css";
 import "../../css/admin/components.css";
 import "../../css/admin/overrides.css";
 import { Head, Link, usePage } from "@inertiajs/react";
-import AnimatedContent from "@/Components/Animations/UI/AnimatedContent";
-import { useAdminTheme } from "@/Hooks/useAdminTheme";
-import { getBrandSuffix } from "@/Utils/permissionHelpers";
+import { useAdminTheme } from "@/Contexts/AdminThemeContext";
+import { getBrandSuffix } from "@/Utils/brandHelpers";
 import {
     HiOutlineCheckCircle,
     HiOutlineExclamationCircle,
@@ -32,17 +31,7 @@ export default function AdminAuthLayout({
                 className="admin-theme admin-auth-shell w-full antialiased min-h-screen relative font-sans flex items-center justify-center px-4 py-8 sm:px-6 sm:py-12"
             >
                 <main className={`relative z-10 w-full ${maxWidthClass} mx-auto`}>
-                    <AnimatedContent
-                        distance={30}
-                        direction="vertical"
-                        reverse={false}
-                        duration={0.75}
-                        ease="power3.out"
-                        initialOpacity={0}
-                        animateOpacity
-                        scale={1}
-                        threshold={0.1}
-                    >
+                    <div className="admin-fade-up">
                         <div className="admin-auth-card rounded-2xl border p-6 sm:p-8">
                             {/* Brand & Heading */}
                             <div className="mb-6 text-center">
@@ -97,7 +86,7 @@ export default function AdminAuthLayout({
                                 </div>
                             )}
                         </div>
-                    </AnimatedContent>
+                    </div>
                 </main>
             </div>
         </>

@@ -61,7 +61,7 @@ class PortfolioService
                 $portfolio = $user->portfolioUser()->first(['slug', 'is_active']);
 
                 return [
-                    'slug' => $portfolio?->slug ?: ($user->username ?: 'brian-yudhistira'),
+                    'slug' => $portfolio?->slug ?: ($user->username ?: config('portfolio.default_slug')),
                     'is_active' => (bool) ($portfolio?->is_active ?? false),
                 ];
             }

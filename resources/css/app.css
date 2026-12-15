@@ -49,13 +49,24 @@ html[data-admin-theme="light"] ::-webkit-scrollbar-thumb:hover {
     background: #94A3B8;
 }
 
-/* Utility classes for retro fonts */
-.font-retro-pixel {
-    font-family: 'Press Start 2P', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
-    letter-spacing: 0.02em;
+@keyframes adminFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.font-retro-mono {
-    font-family: 'VT323', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+.admin-fade-up {
+    animation: adminFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-fade-up {
+        animation: none;
+    }
 }
 

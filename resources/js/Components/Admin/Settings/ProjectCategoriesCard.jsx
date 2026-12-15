@@ -9,11 +9,11 @@ export default function ProjectCategoriesCard({
         <div className="admin-card rounded-xl border p-4 sm:p-5 space-y-3.5 sm:space-y-4">
             <div className="flex items-center justify-between">
                 <div>
-                    <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-[var(--text)] flex items-center gap-2">
                         <HiOutlineFolder className="w-4 h-4 text-[var(--orange-text)]" />
                         <span>Project Categories (Default)</span>
                     </h3>
-                    <p className="hidden sm:block text-xs text-zinc-400 mt-0.5">
+                    <p className="hidden sm:block text-xs text-[var(--text-muted)] mt-0.5">
                         Default project categories available to all users when creating projects.
                     </p>
                 </div>
@@ -24,13 +24,15 @@ export default function ProjectCategoriesCard({
                 storeRoute="admin.settings.project-categories.store"
                 updateRoute="admin.settings.project-categories.update"
                 onDeleteCategory={onDeleteProjectCategory}
-                addInputId="project-category-add-name"
-                addPlaceholder="New project category..."
-                addButtonAriaLabel="Add project category"
-                emptyMessage="No project categories yet."
+                labels={{
+                    addInputId: "project-category-add-name",
+                    addPlaceholder: "New project category...",
+                    addButtonAriaLabel: "Add project category",
+                    emptyMessage: "No project categories yet.",
+                    rowAriaPrefix: "project category",
+                }}
                 showSlug
                 countLabel={(cat) => `${cat.projects_count ?? 0} projects`}
-                rowAriaPrefix="project category"
             />
         </div>
     );

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { HiOutlineEye } from "react-icons/hi2";
+import { useMemo, useState } from "react";
+import { buildViewsChartGeometry } from "@/Utils/chartHelpers";
 
 const RANGE_OPTIONS = [
     { value: "1h", label: "1H", mobileLabel: "Last 1 Hour (1H)" },
@@ -28,98 +28,29 @@ export default function ViewsChart({
 
     const [hoveredIndex, setHoveredIndex] = useState(null);
 
-    const width = 760;
-    const height = 220;
-    const padLeft = 36;
-    const padRight = 16;
-    const padTop = 18;
-    const padBottom = 28;
-    const plotWidth = width - padLeft - padRight;
-    const plotHeight = height - padTop - padBottom;
-
-    const maxVal = Math.max(4, ...series.map((d) => d.views || 0));
-    const yTicks = [0, Math.ceil(maxVal / 2), maxVal];
-
-    const points = series.map((item, idx) => {
-        const x =
-            series.length <= 1
-                ? padLeft + plotWidth / 2
-                : padLeft + (idx / (series.length - 1)) * plotWidth;
-        const y =
-            padTop + plotHeight - ((item.views || 0) / maxVal) * plotHeight;
-        return { ...item, x, y, idx };
-    });
-
-    const linePath =
-        points.length > 0
-            ? points
-                .map(
-                    (p, i) =>
-                        `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`
-                )
-                .join(" ")
-            : "";
-
-    const areaPath =
-        points.length > 0
-            ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(
-                padTop + plotHeight
-            ).toFixed(1)} L ${points[0].x.toFixed(1)} ${(
-                padTop + plotHeight
-            ).toFixed(1)} Z`
-            : "";
-
-    const activeLinePaths = [];
-    if (points.length > 1) {
-        let currentRun = [];
-        for (let i = 1; i < points.length; i++) {
-            const prev = points[i - 1];
-            const curr = points[i];
-            const isElevated = (prev.views || 0) > 0 || (curr.views || 0) > 0;
-            if (isElevated) {
-                if (currentRun.length === 0) {
-                    currentRun.push(prev);
-                }
-                currentRun.push(curr);
-            } else if (currentRun.length > 0) {
-                activeLinePaths.push(
-                    currentRun
-                        .map(
-                            (p, idx) =>
-                                `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`
-                        )
-                        .join(" ")
-                );
-                currentRun = [];
-            }
-        }
-        if (currentRun.length > 0) {
-            activeLinePaths.push(
-                currentRun
-                    .map(
-                        (p, idx) =>
-                            `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`
-                    )
-                    .join(" ")
-            );
-        }
-    }
-
-    const labelStep =
-        series.length <= 8
-            ? 1
-            : series.length <= 15
-                ? 2
-                : series.length <= 24
-                    ? 3
-                    : 4;
+    const geometry = useMemo(() => buildViewsChartGeometry(series), [series]);
+    const {
+        width,
+        height,
+        padLeft,
+        padRight,
+        padTop,
+        plotWidth,
+        plotHeight,
+        maxVal,
+        yTicks,
+        points,
+        linePath,
+        areaPath,
+        activeLinePaths,
+        labelStep,
+        lastPoint,
+    } = geometry;
 
     const activePoint =
         hoveredIndex !== null && points[hoveredIndex]
             ? points[hoveredIndex]
             : null;
-
-    const lastPoint = points.length > 0 ? points[points.length - 1] : null;
 
     return (
         <div className="admin-card rounded-xl border p-3.5 sm:p-5 space-y-3 sm:space-y-4">
@@ -159,10 +90,11 @@ export default function ViewsChart({
                                 type="button"
                                 disabled={isLoading}
                                 onClick={() => onRangeChange?.(opt.value)}
-                                className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--orange)] ${active
-                                    ? "admin-pill-active"
-                                    : "admin-pill-inactive"
-                                    }`}
+                                className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--orange)] ${
+                                    active
+                                        ? "admin-pill-active"
+                                        : "admin-pill-inactive"
+                                }`}
                             >
                                 {opt.label}
                             </button>
@@ -235,8 +167,9 @@ export default function ViewsChart({
 
                 <svg
                     viewBox={`0 0 ${width} ${height}`}
-                    className={`w-full h-44 sm:h-60 overflow-visible select-none transition-opacity ${isLoading ? "opacity-60" : "opacity-100"
-                        }`}
+                    className={`w-full h-44 sm:h-60 overflow-visible select-none transition-opacity ${
+                        isLoading ? "opacity-60" : "opacity-100"
+                    }`}
                     onMouseLeave={() => setHoveredIndex(null)}
                 >
                     <defs>
@@ -417,4 +350,3 @@ export default function ViewsChart({
         </div>
     );
 }
-

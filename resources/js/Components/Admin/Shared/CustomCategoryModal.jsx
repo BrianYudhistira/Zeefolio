@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { router } from "@inertiajs/react";
 import AdminModal from "@/Components/UI/AdminModal";
 import ConfirmDeleteModal from "@/Components/UI/ConfirmDeleteModal";
 import CategoryManagerList from "@/Components/Admin/Shared/CategoryManagerList";
+import { useConfirmDelete } from "@/Hooks/useConfirmDelete";
 
 export default function CustomCategoryModal({
     open,
@@ -21,21 +20,18 @@ export default function CustomCategoryModal({
     destroyRoute = "admin.projects.categories.destroy",
     capitalizeNames = false,
 }) {
-    const [deletingCatId, setDeletingCatId] = useState(null);
-    const [categoryToDelete, setCategoryToDelete] = useState(null);
+    const {
+        target: categoryToDelete,
+        deleting,
+        requestDelete: setCategoryToDelete,
+        cancelDelete: cancelDeleteCategory,
+        confirmDelete: runDeleteCategory,
+    } = useConfirmDelete();
 
     const confirmDeleteCustomCategory = () => {
         if (!categoryToDelete) return;
-        const target = categoryToDelete;
-        setDeletingCatId(target.id);
-
-        router.delete(route(destroyRoute, target.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                onCategoryDeleted?.(target);
-                setCategoryToDelete(null);
-            },
-            onFinish: () => setDeletingCatId(null),
+        runDeleteCategory(route(destroyRoute, categoryToDelete.id), {
+            onSuccess: (deleted) => onCategoryDeleted?.(deleted),
         });
     };
 
@@ -47,7 +43,7 @@ export default function CustomCategoryModal({
                 title={title}
                 subtitle={subtitle}
                 maxWidthClass="max-w-md"
-                preventClose={Boolean(deletingCatId)}
+                preventClose={deleting}
             >
                 <div className="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
                     <div className="space-y-2">
@@ -55,36 +51,36 @@ export default function CustomCategoryModal({
                             categories={customCategories}
                             storeRoute={storeRoute}
                             updateRoute={updateRoute}
-                            onDeleteCategory={(cat) =>
-                                setCategoryToDelete(cat)
-                            }
-                            deletingId={deletingCatId}
-                            addLabel={inputLabel}
-                            addInputId="custom-category-name"
-                            addPlaceholder={placeholder}
-                            addButtonAriaLabel="Add category"
-                            emptyMessage={emptyMessage}
+                            onDeleteCategory={setCategoryToDelete}
+                            deletingId={deleting ? categoryToDelete?.id : null}
+                            labels={{
+                                addLabel: inputLabel,
+                                addInputId: "custom-category-name",
+                                addPlaceholder: placeholder,
+                                addButtonAriaLabel: "Add category",
+                                emptyMessage,
+                                rowAriaPrefix: "custom category",
+                            }}
                             countLabel={null}
                             badgeText="Custom"
                             capitalizeNames={capitalizeNames}
-                            rowAriaPrefix="custom category"
-                            listSurfaceClass="divide-y divide-zinc-800 rounded-lg bg-zinc-950 border border-zinc-800 px-3"
+                            listSurfaceClass="divide-y divide-[var(--border)] rounded-lg bg-[var(--bg)] border border-[var(--border)] px-3"
                         />
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 pt-1">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)] pt-1">
                             {customListLabel} ({customCategories.length})
                         </p>
                     </div>
 
                     {/* Default Categories Reference */}
                     <div className="space-y-2">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                             Default Categories ({globalCategories.length})
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                             {globalCategories.map((cat) => (
                                 <span
                                     key={cat.id}
-                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 ${capitalizeNames ? "capitalize" : ""}`}
+                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-xs text-[var(--text)] ${capitalizeNames ? "capitalize" : ""}`}
                                 >
                                     <span>{cat.name}</span>
                                     <span className="text-[10px] text-emerald-400 normal-case">
@@ -101,8 +97,8 @@ export default function CustomCategoryModal({
                 open={Boolean(categoryToDelete)}
                 title="Delete Custom Category"
                 itemName={categoryToDelete?.name}
-                processing={deletingCatId === categoryToDelete?.id}
-                onClose={() => !deletingCatId && setCategoryToDelete(null)}
+                processing={deleting}
+                onClose={cancelDeleteCategory}
                 onConfirm={confirmDeleteCustomCategory}
             />
         </>

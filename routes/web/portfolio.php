@@ -25,7 +25,7 @@ Route::get('/projects/{projectSlug}', [PortfolioController::class, 'redirectLega
 foreach (['me', 'v2'] as $legacyPrefix) {
     Route::prefix($legacyPrefix)->group(function () {
         Route::get('/', function () {
-            $defaultSlug = PortfolioUser::orderBy('id')->value('slug') ?? 'brian-yudhistira';
+            $defaultSlug = PortfolioUser::orderBy('id')->value('slug') ?? (string) config('portfolio.default_slug');
 
             return redirect()->route('portfolio.index', ['slug' => $defaultSlug], 301);
         });

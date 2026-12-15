@@ -1,89 +1,4 @@
-/* ZeeFolio Admin Light-Mode Overrides & Legacy Utility Mappings */
-.admin-theme .bg-zinc-950,
-.admin-theme .bg-zinc-950\/90,
-.admin-theme .bg-zinc-950\/80,
-.admin-theme .bg-zinc-950\/70,
-.admin-theme .bg-zinc-950\/60,
-.admin-theme .bg-zinc-950\/50,
-.admin-theme .bg-zinc-950\/30 {
-    background-color: var(--bg);
-}
-
-.admin-theme .bg-zinc-900,
-.admin-theme .bg-zinc-900\/60,
-.admin-theme .bg-zinc-900\/50,
-.admin-theme .bg-zinc-900\/30 {
-    background-color: var(--surface);
-}
-
-.admin-theme .bg-zinc-800,
-.admin-theme .bg-zinc-800\/85,
-.admin-theme .bg-zinc-800\/80,
-.admin-theme .bg-zinc-800\/60,
-.admin-theme .bg-zinc-800\/50 {
-    background-color: var(--surface-elevated);
-}
-
-.admin-theme .bg-zinc-700 {
-    background-color: var(--border-strong);
-}
-
-.admin-theme .border-zinc-800,
-.admin-theme .border-zinc-800\/90,
-.admin-theme .border-zinc-800\/80,
-.admin-theme .border-zinc-800\/70,
-.admin-theme .border-zinc-800\/60 {
-    border-color: var(--border);
-}
-
-.admin-theme .border-zinc-700,
-.admin-theme .border-zinc-700\/70 {
-    border-color: var(--border-strong);
-}
-
-.admin-theme .border-zinc-600 {
-    border-color: color-mix(in srgb, var(--border-strong) 82%, var(--text) 14%);
-}
-
-.admin-theme .divide-zinc-800> :not([hidden])~ :not([hidden]),
-.admin-theme .divide-zinc-800\/80> :not([hidden])~ :not([hidden]),
-.admin-theme .divide-zinc-800\/70> :not([hidden])~ :not([hidden]) {
-    border-color: var(--border);
-}
-
-.admin-theme .text-zinc-100,
-.admin-theme .text-zinc-200 {
-    color: var(--text);
-}
-
-.admin-theme .text-zinc-300 {
-    color: color-mix(in srgb, var(--text) 86%, var(--text-muted));
-}
-
-.admin-theme .text-zinc-400,
-.admin-theme .text-zinc-500 {
-    color: var(--text-muted);
-}
-
-.admin-theme .text-zinc-600 {
-    color: color-mix(in srgb, var(--text-muted) 68%, transparent);
-}
-
-.admin-theme .text-zinc-700 {
-    color: color-mix(in srgb, var(--text-muted) 45%, transparent);
-}
-
-.admin-theme .placeholder-zinc-500::placeholder,
-.admin-theme .placeholder-zinc-600::placeholder {
-    color: var(--text-muted);
-    opacity: 0.72;
-}
-
-.admin-theme .focus\:border-zinc-600:focus,
-.admin-theme .focus-within\:border-zinc-600:focus-within {
-    border-color: var(--orange);
-}
-
+/* ZeeFolio Admin Light-Mode Refinements & Semantic State Mappings */
 .admin-theme .focus\:border-red-500\/50:focus {
     border-color: color-mix(in srgb, var(--danger) 60%, transparent);
 }
@@ -92,19 +7,8 @@
     border-color: var(--emerald);
 }
 
-.admin-theme .hover\:border-zinc-700:hover {
-    border-color: var(--border-strong);
-}
-
 .admin-theme .hover\:border-red-500\/30:hover {
     border-color: color-mix(in srgb, var(--danger) 35%, transparent);
-}
-
-.admin-theme .hover\:text-white:hover,
-.admin-theme .hover\:text-zinc-100:hover,
-.admin-theme .hover\:text-zinc-200:hover,
-.admin-theme .hover\:text-zinc-300:hover {
-    color: var(--text);
 }
 
 .admin-theme .hover\:text-red-400:hover,
@@ -122,34 +26,6 @@
 
 .admin-theme .hover\:bg-red-500\/20:hover {
     background-color: color-mix(in srgb, var(--danger) 20%, transparent);
-}
-
-.admin-theme .hover\:bg-zinc-900:hover {
-    background-color: var(--surface-elevated);
-}
-
-.admin-theme .hover\:bg-zinc-800:hover,
-.admin-theme .hover\:bg-zinc-800\/60:hover,
-.admin-theme .hover\:bg-zinc-800\/40:hover,
-.admin-theme .hover\:bg-zinc-800\/30:hover {
-    background-color: color-mix(in srgb, var(--surface-elevated) 75%, transparent);
-}
-
-.admin-theme .hover\:bg-zinc-700:hover,
-.admin-theme .hover\:bg-zinc-700\/60:hover {
-    background-color: color-mix(in srgb, var(--surface-elevated) 85%, var(--text) 8%);
-}
-
-.admin-theme .file\:bg-zinc-800::file-selector-button {
-    background-color: var(--surface-elevated);
-}
-
-.admin-theme .file\:border-zinc-700::file-selector-button {
-    border-color: var(--border-strong);
-}
-
-.admin-theme .file\:text-zinc-200::file-selector-button {
-    color: var(--text);
 }
 
 /* ==========================================================================
@@ -484,34 +360,6 @@
     background-color: #F8F9FB;
     border-color: var(--border);
     color: #525A69;
-}
-
-/* Light-mode crisp hover & interaction overrides for Tailwind zinc utilities */
-.admin-theme[data-theme="light"] .hover\:bg-zinc-900:hover {
-    background-color: #EFEFF5;
-}
-
-.admin-theme[data-theme="light"] .hover\:bg-zinc-800:hover,
-.admin-theme[data-theme="light"] .hover\:bg-zinc-800\/60:hover {
-    background-color: #EBEBF2;
-}
-
-.admin-theme[data-theme="light"] .hover\:bg-zinc-800\/40:hover,
-.admin-theme[data-theme="light"] .hover\:bg-zinc-800\/30:hover {
-    background-color: #F5F5F9;
-}
-
-.admin-theme[data-theme="light"] .hover\:bg-zinc-700:hover,
-.admin-theme[data-theme="light"] .hover\:bg-zinc-700\/60:hover {
-    background-color: #E3E3EC;
-}
-
-.admin-theme[data-theme="light"] .hover\:border-zinc-700:hover {
-    border-color: #BEBECA;
-}
-
-.admin-theme[data-theme="light"] .border-zinc-200 {
-    border-color: var(--orange);
 }
 
 .admin-theme[data-theme="light"] .bg-black\/70,

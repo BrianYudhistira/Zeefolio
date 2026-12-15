@@ -1,7 +1,7 @@
 export default function MemberProfileTab({ selectedMember }) {
     if (!selectedMember.has_portfolio) {
         return (
-            <p className="text-xs text-zinc-500 py-6 text-center">
+            <p className="text-xs text-[var(--text-muted)] py-6 text-center">
                 This member has not set up a portfolio yet.
             </p>
         );
@@ -11,26 +11,26 @@ export default function MemberProfileTab({ selectedMember }) {
 
     return (
         <div className="space-y-5">
-            <div className="p-4 rounded-lg bg-zinc-950/60 border border-zinc-800 space-y-2">
-                <p className="text-xs text-zinc-500">
+            <div className="p-4 rounded-lg bg-[var(--bg)] border border-[var(--border)] space-y-2">
+                <p className="text-xs text-[var(--text-muted)]">
                     {selectedMember.portfolio?.home?.greeting || "Hello, I am"}{" "}
-                    <span className="text-zinc-200 font-medium">
+                    <span className="text-[var(--text)] font-medium">
                         {selectedMember.portfolio?.home?.name ||
                             selectedMember.name}
                     </span>
                 </p>
-                <p className="text-xs text-zinc-300 leading-relaxed">
+                <p className="text-xs text-[var(--text)] leading-relaxed">
                     {selectedMember.portfolio?.home?.description ||
                         "No bio description provided."}
                 </p>
             </div>
 
             <div className="space-y-2.5">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     Experiences ({experiences.length})
                 </h4>
                 {experiences.length === 0 ? (
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-[var(--text-muted)]">
                         No experience entries added.
                     </p>
                 ) : (
@@ -38,17 +38,17 @@ export default function MemberProfileTab({ selectedMember }) {
                         {experiences.map((exp) => (
                             <div
                                 key={exp.id}
-                                className="p-3 rounded-lg bg-zinc-950/60 border border-zinc-800 flex items-center justify-between gap-3 text-xs"
+                                className="p-3 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs"
                             >
                                 <div className="min-w-0">
-                                    <p className="font-medium text-zinc-200 truncate">
+                                    <p className="font-medium text-[var(--text)] truncate">
                                         {exp.position}
                                     </p>
-                                    <p className="text-zinc-500 truncate">
+                                    <p className="text-[var(--text-muted)] truncate">
                                         {exp.company}
                                     </p>
                                 </div>
-                                <span className="text-zinc-400 shrink-0 tabular-nums">
+                                <span className="text-[var(--text-muted)] shrink-0 tabular-nums">
                                     {exp.date}
                                 </span>
                             </div>

@@ -1,6 +1,5 @@
 import { Head, Link } from "@inertiajs/react";
-import AnimatedContent from "@/Components/Animations/UI/AnimatedContent";
-import { HiOutlineArrowLeft, HiOutlineHome } from "react-icons/hi2";
+import { HiOutlineHome } from "react-icons/hi2";
 
 const ERROR_CONFIG = {
     403: {
@@ -36,14 +35,6 @@ export default function ErrorPage({ status = 404 }) {
     const appName = import.meta.env.VITE_APP_NAME || "ZeeFolio";
     const details = ERROR_CONFIG[status] || ERROR_CONFIG[404];
 
-    const handleGoBack = () => {
-        if (window.history.length > 1) {
-            window.history.back();
-        } else {
-            window.location.href = "/";
-        }
-    };
-
     return (
         <>
             <Head title={`${details.code} - ${details.title} | ${appName}`} />
@@ -55,17 +46,7 @@ export default function ErrorPage({ status = 404 }) {
                 </div>
 
                 <div className="relative z-10 w-full max-w-md text-center">
-                    <AnimatedContent
-                        distance={30}
-                        direction="vertical"
-                        reverse={false}
-                        duration={0.8}
-                        ease="power3.out"
-                        initialOpacity={0}
-                        animateOpacity
-                        scale={1}
-                        threshold={0.1}
-                    >
+                    <div className="admin-fade-up">
                         <h1 className="text-7xl sm:text-8xl font-bold tracking-tighter leading-none mb-3 bg-gradient-to-b from-white via-white to-neutral-500 bg-clip-text text-transparent select-none">
                             {details.code}
                         </h1>
@@ -87,7 +68,7 @@ export default function ErrorPage({ status = 404 }) {
                                 Back to Home
                             </Link>
                         </div>
-                    </AnimatedContent>
+                    </div>
                 </div>
             </div>
         </>

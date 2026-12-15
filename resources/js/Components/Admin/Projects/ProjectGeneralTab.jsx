@@ -17,7 +17,7 @@ export default function ProjectGeneralTab({
         <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-zinc-300">
+                    <label className="block text-xs font-medium text-[var(--text)]">
                         Project Title
                     </label>
                     <input
@@ -26,7 +26,7 @@ export default function ProjectGeneralTab({
                         value={data.title}
                         onChange={(e) => setData("title", e.target.value)}
                         placeholder="e.g. Halmall Seller"
-                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-zinc-100 outline-none"
+                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--orange)] text-[var(--text)] outline-none"
                     />
                     {errors.title && (
                         <p className="text-xs text-red-400">{errors.title}</p>
@@ -34,7 +34,7 @@ export default function ProjectGeneralTab({
                 </div>
 
                 <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-zinc-300">
+                    <label className="block text-xs font-medium text-[var(--text)]">
                         Custom Link (Optional)
                     </label>
                     <input
@@ -42,7 +42,7 @@ export default function ProjectGeneralTab({
                         value={data.slug}
                         onChange={(e) => setData("slug", e.target.value)}
                         placeholder="auto-generated-from-title"
-                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-zinc-100 outline-none"
+                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--orange)] text-[var(--text)] outline-none"
                     />
                     {errors.slug && (
                         <p className="text-xs text-red-400">{errors.slug}</p>
@@ -53,7 +53,7 @@ export default function ProjectGeneralTab({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                        <label className="block text-xs font-medium text-zinc-300">
+                        <label className="block text-xs font-medium text-[var(--text)]">
                             Category Type
                         </label>
                         <button
@@ -79,7 +79,7 @@ export default function ProjectGeneralTab({
                         onChange={(e) =>
                             setData("project_type", e.target.value)
                         }
-                        className="w-full text-sm px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-zinc-100 outline-none"
+                        className="w-full text-sm px-3 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--orange)] text-[var(--text)] outline-none"
                     >
                         {globalCategories.length > 0 && (
                             <optgroup label="Default Categories">
@@ -112,7 +112,7 @@ export default function ProjectGeneralTab({
                                 setData("custom_project_type", e.target.value)
                             }
                             placeholder="Enter custom category (e.g. AI / ML, Desktop App)"
-                            className="w-full text-xs px-3 py-2 mt-1.5 rounded-lg bg-zinc-950 border border-emerald-500/40 focus:border-emerald-400 text-zinc-100 placeholder-zinc-500 outline-none"
+                            className="w-full text-xs px-3 py-2 mt-1.5 rounded-lg bg-[var(--bg)] border border-emerald-500/40 focus:border-emerald-400 text-[var(--text)] placeholder:text-[var(--text-muted)]/70 outline-none"
                         />
                     )}
                     {(errors.project_type || errors.custom_project_type) && (
@@ -123,7 +123,7 @@ export default function ProjectGeneralTab({
                 </div>
 
                 <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-zinc-300">
+                    <label className="block text-xs font-medium text-[var(--text)]">
                         Ownership Type
                     </label>
                     <input
@@ -131,12 +131,12 @@ export default function ProjectGeneralTab({
                         value={data.type}
                         onChange={(e) => setData("type", e.target.value)}
                         placeholder="personal / client"
-                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-zinc-100 outline-none"
+                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--orange)] text-[var(--text)] outline-none"
                     />
                 </div>
 
                 <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-zinc-300">
+                    <label className="block text-xs font-medium text-[var(--text)]">
                         Sort Order
                     </label>
                     <input
@@ -146,14 +146,14 @@ export default function ProjectGeneralTab({
                         onChange={(e) =>
                             setData("sort_order", Number(e.target.value))
                         }
-                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-zinc-100 outline-none"
+                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--orange)] text-[var(--text)] outline-none"
                     />
                 </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-zinc-300">
+                    <label className="block text-xs font-medium text-[var(--text)]">
                         Live Demo URL
                     </label>
                     <input
@@ -161,7 +161,7 @@ export default function ProjectGeneralTab({
                         value={data.demo_url}
                         onChange={(e) => setData("demo_url", e.target.value)}
                         placeholder="https://example.com"
-                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-zinc-100 outline-none"
+                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--orange)] text-[var(--text)] outline-none"
                     />
                     {errors.demo_url && (
                         <p className="text-xs text-red-400">
@@ -171,7 +171,7 @@ export default function ProjectGeneralTab({
                 </div>
 
                 <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-zinc-300">
+                    <label className="block text-xs font-medium text-[var(--text)]">
                         Source Code URL
                     </label>
                     <input
@@ -179,7 +179,7 @@ export default function ProjectGeneralTab({
                         value={data.source_url}
                         onChange={(e) => setData("source_url", e.target.value)}
                         placeholder="https://github.com/..."
-                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-zinc-100 outline-none"
+                        className="w-full text-sm px-3.5 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--orange)] text-[var(--text)] outline-none"
                     />
                     {errors.source_url && (
                         <p className="text-xs text-red-400">
@@ -190,7 +190,7 @@ export default function ProjectGeneralTab({
             </div>
 
             <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-zinc-300">
+                <label className="block text-xs font-medium text-[var(--text)]">
                     Description
                 </label>
                 <textarea
@@ -199,7 +199,7 @@ export default function ProjectGeneralTab({
                     value={data.description}
                     onChange={(e) => setData("description", e.target.value)}
                     placeholder="Describe the project architecture, features, and outcomes..."
-                    className="w-full text-sm px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-zinc-100 outline-none"
+                    className="w-full text-sm px-3.5 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--orange)] text-[var(--text)] outline-none"
                 />
                 {errors.description && (
                     <p className="text-xs text-red-400">{errors.description}</p>
@@ -209,7 +209,7 @@ export default function ProjectGeneralTab({
             {/* Interactive Skills & Technologies Multi-Select */}
             <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                    <label className="block text-xs font-medium text-zinc-300">
+                    <label className="block text-xs font-medium text-[var(--text)]">
                         Skills Used ({data.tech_stack_ids.length} selected)
                     </label>
                     <Link
@@ -220,7 +220,7 @@ export default function ProjectGeneralTab({
                         <span>Add Skill</span>
                     </Link>
                 </div>
-                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2.5 rounded-lg bg-zinc-950 border border-zinc-800">
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2.5 rounded-lg bg-[var(--bg)] border border-[var(--border)]">
                     {techStacks.map((ts) => {
                         const selected = data.tech_stack_ids.includes(ts.id);
                         return (
@@ -230,8 +230,8 @@ export default function ProjectGeneralTab({
                                 onClick={() => onToggleTechStack(ts.id)}
                                 className={`px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer ${
                                     selected
-                                        ? "bg-zinc-800 text-zinc-100 border-zinc-600"
-                                        : "bg-zinc-900 text-zinc-500 border-zinc-800 hover:border-zinc-700 hover:text-zinc-300"
+                                        ? "bg-[var(--surface-elevated)] text-[var(--text)] border-[var(--border-strong)]"
+                                        : "bg-[var(--surface)] text-[var(--text-muted)] border-[var(--border)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
                                 }`}
                             >
                                 {ts.name}
@@ -244,7 +244,7 @@ export default function ProjectGeneralTab({
             {/* Cover Image & Toggles */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
                 <div className="flex items-center gap-3">
-                    <div className="w-16 h-12 rounded-lg bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="w-16 h-12 rounded-lg bg-[var(--bg)] border border-[var(--border)] overflow-hidden flex items-center justify-center shrink-0">
                         {imagePreview ? (
                             <img
                                 src={imagePreview}
@@ -252,18 +252,18 @@ export default function ProjectGeneralTab({
                                 className="w-full h-full object-cover"
                             />
                         ) : (
-                            <HiOutlinePhoto className="w-5 h-5 text-zinc-600" />
+                            <HiOutlinePhoto className="w-5 h-5 text-[var(--text-muted)]/70" />
                         )}
                     </div>
                     <div className="min-w-0 flex-1">
-                        <label className="block text-xs font-medium text-zinc-300 mb-1">
+                        <label className="block text-xs font-medium text-[var(--text)] mb-1">
                             Hero Cover Image
                         </label>
                         <input
                             type="file"
                             accept="image/jpeg,image/png,image/jpg,image/webp"
                             onChange={onImageChange}
-                            className="block w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border file:border-zinc-700 file:text-xs file:bg-zinc-800 file:text-zinc-200"
+                            className="block w-full text-xs text-[var(--text-muted)] file:mr-2 file:py-1 file:px-2.5 file:rounded file:border file:border-[var(--border-strong)] file:text-xs file:bg-[var(--surface-elevated)] file:text-[var(--text)]"
                         />
                     </div>
                 </div>
@@ -276,9 +276,9 @@ export default function ProjectGeneralTab({
                             onChange={(e) =>
                                 setData("is_featured", e.target.checked)
                             }
-                            className="rounded bg-zinc-950 border-zinc-700 text-zinc-100 focus:ring-0"
+                            className="rounded bg-[var(--bg)] border-[var(--border-strong)] text-[var(--text)] focus:ring-0"
                         />
-                        <span className="text-xs text-zinc-300">
+                        <span className="text-xs text-[var(--text)]">
                             Featured Project
                         </span>
                     </label>
@@ -290,9 +290,9 @@ export default function ProjectGeneralTab({
                             onChange={(e) =>
                                 setData("is_active", e.target.checked)
                             }
-                            className="rounded bg-zinc-950 border-zinc-700 text-zinc-100 focus:ring-0"
+                            className="rounded bg-[var(--bg)] border-[var(--border-strong)] text-[var(--text)] focus:ring-0"
                         />
-                        <span className="text-xs text-zinc-300">Active</span>
+                        <span className="text-xs text-[var(--text)]">Active</span>
                     </label>
                 </div>
             </div>

@@ -26,16 +26,16 @@ export default function ConfirmDeleteModal({
                     <HiOutlineTrash className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-zinc-100">
+                    <h3 className="text-sm font-semibold text-[var(--text)]">
                         {title}
                     </h3>
-                    <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                    <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
                         {description ? (
                             description
                         ) : itemName ? (
                             <>
                                 Are you sure you want to delete{" "}
-                                <span className="text-zinc-200 font-medium">
+                                <span className="text-[var(--text)] font-medium">
                                     {itemName}
                                 </span>
                                 ?

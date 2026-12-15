@@ -1,8 +1,6 @@
 import { HiOutlineTrash } from "react-icons/hi2";
 import DeviconIcon from "@/Components/UI/DeviconIcon";
-import { PROFICIENCY_LABELS } from "@/Utils/memberHelpers";
-
-export { PROFICIENCY_LABELS };
+import { PROFICIENCY_LABELS } from "@/Utils/skillHelpers";
 
 export default function SkillRowItem({
     skill,
@@ -14,35 +12,35 @@ export default function SkillRowItem({
     const skillName = skill.tech_stack?.name || "Skill";
 
     return (
-        <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4 hover:bg-zinc-800/30 transition-colors">
+        <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4 hover:bg-[color-mix(in_srgb,var(--surface-elevated)_45%,transparent)] transition-colors">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex items-center justify-center shrink-0">
                     <DeviconIcon
                         icon={skill.tech_stack?.icon}
                         name={skillName}
                         sizeClass="text-base sm:text-lg"
-                        fallbackClass="text-xs font-semibold text-zinc-400"
+                        fallbackClass="text-xs font-semibold text-[var(--text-muted)]"
                     />
                 </div>
                 <div className="min-w-0">
                     <div className="flex items-center gap-1.5 sm:gap-2">
-                        <p className="text-xs sm:text-sm font-medium text-zinc-100 truncate">
+                        <p className="text-xs sm:text-sm font-medium text-[var(--text)] truncate">
                             {skillName}
                         </p>
                         {!isGlobal && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-zinc-800 border border-zinc-700 text-zinc-400 shrink-0">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[var(--text-muted)] shrink-0">
                                 Custom
                             </span>
                         )}
                     </div>
-                    <p className="text-[11px] sm:text-xs text-zinc-500 truncate">
+                    <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate">
                         {skill.tech_stack?.category?.name || "No Category"}
                     </p>
                 </div>
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-                <span className="hidden md:inline-block text-[11px] text-zinc-500">
+                <span className="hidden md:inline-block text-[11px] text-[var(--text-muted)]">
                     {PROFICIENCY_LABELS[skill.proficiency_level]}
                 </span>
 
@@ -54,11 +52,11 @@ export default function SkillRowItem({
                         onLevelChange(skill, Number(e.target.value))
                     }
                     aria-label={`Proficiency level for ${skillName}`}
-                    className="sm:hidden text-xs font-medium px-2.5 py-2 pr-6 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-200 focus:border-zinc-600 focus:ring-0 outline-none disabled:opacity-50"
+                    className="sm:hidden text-xs font-medium px-2.5 py-2 pr-6 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] focus:border-[var(--orange)] focus:ring-0 outline-none disabled:opacity-50"
                 >
                     {[1, 2, 3, 4, 5].map((lvl) => (
                         <option key={lvl} value={lvl}>
-                            Lv.{lvl} — {PROFICIENCY_LABELS[lvl]}
+                            Lv.{lvl} â€” {PROFICIENCY_LABELS[lvl]}
                         </option>
                     ))}
                 </select>
@@ -99,7 +97,7 @@ export default function SkillRowItem({
                     type="button"
                     onClick={() => onDelete(skill)}
                     aria-label={`Remove skill ${skillName}`}
-                    className="admin-icon-btn inline-flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                    className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                     title="Remove skill"
                 >
                     <HiOutlineTrash className="w-4 h-4" />

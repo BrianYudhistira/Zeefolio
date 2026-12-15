@@ -35,6 +35,17 @@ class RolePermissionService
         ]));
     }
 
+    /**
+     * SQL ORDER BY expression prioritizing built-in system roles ahead of custom roles.
+     */
+    public static function rolePriorityOrderSql(): string
+    {
+        $superAdmin = str_replace("'", "''", self::superAdminRole());
+        $defaultRole = str_replace("'", "''", self::defaultRole());
+
+        return "CASE name WHEN '{$superAdmin}' THEN 1 WHEN 'admin' THEN 2 WHEN '{$defaultRole}' THEN 3 ELSE 4 END";
+    }
+
     public static function isSuperAdmin(User $user): bool
     {
         try {

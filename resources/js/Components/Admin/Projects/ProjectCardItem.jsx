@@ -22,7 +22,7 @@ export default function ProjectCardItem({
     return (
         <div className="admin-card admin-item-card rounded-xl border px-3.5 pt-3.5 pb-2 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
             <div className="flex items-start gap-3 sm:gap-4 min-w-0">
-                <div className="w-14 h-10 sm:w-16 sm:h-12 rounded-lg bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+                <div className="w-14 h-10 sm:w-16 sm:h-12 rounded-lg bg-[var(--bg)] border border-[var(--border)] overflow-hidden flex items-center justify-center shrink-0">
                     {project.image_url ? (
                         <img
                             src={project.image_url}
@@ -30,13 +30,13 @@ export default function ProjectCardItem({
                             className="w-full h-full object-cover"
                         />
                     ) : (
-                        <HiOutlinePhoto className="w-5 h-5 text-zinc-600" />
+                        <HiOutlinePhoto className="w-5 h-5 text-[var(--text-muted)]/70" />
                     )}
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <h3 className="text-xs sm:text-sm font-semibold text-zinc-100 truncate">
+                        <h3 className="text-xs sm:text-sm font-semibold text-[var(--text)] truncate">
                             {project.title}
                         </h3>
                         {project.is_featured && (
@@ -48,7 +48,7 @@ export default function ProjectCardItem({
                             </span>
                         )}
                         {project.project_type && (
-                            <span className="px-1.5 sm:px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-[10px] font-medium text-zinc-300 capitalize">
+                            <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[10px] font-medium text-[var(--text)] capitalize">
                                 {getCategoryLabel
                                     ? getCategoryLabel(project.project_type)
                                     : project.project_type}
@@ -58,7 +58,7 @@ export default function ProjectCardItem({
                             type="button"
                             onClick={() => onEdit(project, "showcase")}
                             aria-label={`Manage ${showcaseCount} ${showcaseCount === 1 ? "showcase" : "showcases"} for ${project.title}`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer tabular-nums"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--bg)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] text-[10px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer tabular-nums"
                             title="Manage Interface Showcases"
                         >
                             <HiOutlineRectangleGroup className="w-3 h-3" />
@@ -69,7 +69,7 @@ export default function ProjectCardItem({
                         </button>
                     </div>
 
-                    <p className="text-xs text-zinc-400 line-clamp-1">
+                    <p className="text-xs text-[var(--text-muted)] line-clamp-1">
                         {project.description}
                     </p>
 
@@ -78,7 +78,7 @@ export default function ProjectCardItem({
                             {project.tech_stacks.map((ts, idx) => (
                                 <span
                                     key={ts.id}
-                                    className={`px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] text-zinc-400 ${
+                                    className={`px-1.5 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] text-[10px] text-[var(--text-muted)] ${
                                         idx >= 4 ? "hidden sm:inline-block" : ""
                                     }`}
                                 >
@@ -86,7 +86,7 @@ export default function ProjectCardItem({
                                 </span>
                             ))}
                             {project.tech_stacks.length > 4 && (
-                                <span className="sm:hidden px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-500">
+                                <span className="sm:hidden px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[10px] text-[var(--text-muted)]">
                                     +{project.tech_stacks.length - 4}
                                 </span>
                             )}
@@ -95,7 +95,7 @@ export default function ProjectCardItem({
                 </div>
             </div>
 
-            <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800/60">
+            <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border)]">
                 <button
                     type="button"
                     onClick={() => onEdit(project, "showcase")}
@@ -114,7 +114,7 @@ export default function ProjectCardItem({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`View public page for ${project.title}`}
-                        className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                        className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-elevated)] transition-colors"
                         title="View public page"
                     >
                         <HiOutlineArrowTopRightOnSquare className="w-4 h-4" />
@@ -124,7 +124,7 @@ export default function ProjectCardItem({
                     type="button"
                     onClick={() => onEdit(project, "general")}
                     aria-label={`Edit project ${project.title}`}
-                    className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                    className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer"
                     title="Edit project"
                 >
                     <HiOutlinePencilSquare className="w-4 h-4" />
@@ -133,7 +133,7 @@ export default function ProjectCardItem({
                     type="button"
                     onClick={() => onDelete(project)}
                     aria-label={`Delete project ${project.title}`}
-                    className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                    className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                     title="Delete project"
                 >
                     <HiOutlineTrash className="w-4 h-4" />

@@ -1,3 +1,4 @@
+import FormField from "@/Components/UI/FormField";
 import {
     HiOutlineUserCircle,
     HiOutlineCamera,
@@ -23,17 +24,17 @@ export default function ProfileInfoForm({
             className="admin-card rounded-xl border p-4 sm:p-6 space-y-4 sm:space-y-5"
         >
             <div>
-                <h2 className="text-sm font-semibold text-zinc-100">
+                <h2 className="text-sm font-semibold text-[var(--text)]">
                     Profile Information
                 </h2>
-                <p className="hidden sm:block text-xs text-zinc-400 mt-0.5">
+                <p className="hidden sm:block text-xs text-[var(--text-muted)] mt-0.5">
                     Update your account photo, display name, username, and email address.
                 </p>
             </div>
 
             {/* Profile Photo Picker */}
-            <div className="flex items-center gap-3.5 sm:gap-4 p-3 sm:p-4 rounded-xl bg-zinc-950/70 border border-zinc-800/80">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3.5 sm:gap-4 p-3 sm:p-4 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex items-center justify-center shrink-0">
                     {photoPreview ? (
                         <img
                             src={photoPreview}
@@ -41,7 +42,7 @@ export default function ProfileInfoForm({
                             className="w-full h-full object-cover"
                         />
                     ) : (
-                        <HiOutlineUserCircle className="w-8 h-8 sm:w-10 sm:h-10 text-zinc-600" />
+                        <HiOutlineUserCircle className="w-8 h-8 sm:w-10 sm:h-10 text-[var(--text-muted)]" />
                     )}
                 </div>
 
@@ -75,11 +76,11 @@ export default function ProfileInfoForm({
                             </button>
                         )}
                     </div>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-[var(--text-muted)]">
                         JPG, PNG, or WEBP. Max 2MB.
                     </p>
                     {profileForm.errors.photo && (
-                        <p className="text-xs text-red-400">
+                        <p className="text-xs text-[var(--danger)]">
                             {profileForm.errors.photo}
                         </p>
                     )}
@@ -87,13 +88,11 @@ export default function ProfileInfoForm({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                <div className="space-y-1.5">
-                    <label
-                        htmlFor="account-name"
-                        className="block text-xs font-medium text-zinc-300"
-                    >
-                        Full Name
-                    </label>
+                <FormField
+                    id="account-name"
+                    label="Full Name"
+                    error={profileForm.errors.name}
+                >
                     <input
                         id="account-name"
                         type="text"
@@ -106,20 +105,13 @@ export default function ProfileInfoForm({
                         aria-invalid={Boolean(profileForm.errors.name)}
                         className="admin-input w-full text-sm px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg border outline-none transition-colors"
                     />
-                    {profileForm.errors.name && (
-                        <p className="text-xs text-red-400">
-                            {profileForm.errors.name}
-                        </p>
-                    )}
-                </div>
+                </FormField>
 
-                <div className="space-y-1.5">
-                    <label
-                        htmlFor="account-username"
-                        className="block text-xs font-medium text-zinc-300"
-                    >
-                        Username
-                    </label>
+                <FormField
+                    id="account-username"
+                    label="Username"
+                    error={profileForm.errors.username}
+                >
                     <input
                         id="account-username"
                         type="text"
@@ -132,19 +124,14 @@ export default function ProfileInfoForm({
                         aria-invalid={Boolean(profileForm.errors.username)}
                         className="admin-input w-full text-sm px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg border outline-none transition-colors"
                     />
-                    {profileForm.errors.username && (
-                        <p className="text-xs text-red-400">
-                            {profileForm.errors.username}
-                        </p>
-                    )}
-                </div>
+                </FormField>
             </div>
 
             <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                     <label
                         htmlFor="account-email"
-                        className="block text-xs font-medium text-zinc-300"
+                        className="block text-xs font-medium text-[var(--text)]"
                     >
                         Email Address
                     </label>
@@ -161,11 +148,11 @@ export default function ProfileInfoForm({
                     )}
                 </div>
 
-                <div className="relative">
-                    <HiOutlineEnvelope
-                        className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        aria-hidden="true"
-                    />
+                <FormField
+                    id="account-email"
+                    icon={HiOutlineEnvelope}
+                    error={profileForm.errors.email}
+                >
                     <input
                         id="account-email"
                         type="email"
@@ -178,12 +165,7 @@ export default function ProfileInfoForm({
                         aria-invalid={Boolean(profileForm.errors.email)}
                         className="admin-input w-full text-sm pl-10 pr-3.5 py-2 sm:py-2.5 rounded-lg border outline-none transition-colors"
                     />
-                </div>
-                {profileForm.errors.email && (
-                    <p className="text-xs text-red-400">
-                        {profileForm.errors.email}
-                    </p>
-                )}
+                </FormField>
 
                 {!isVerified && (
                     <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">

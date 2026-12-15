@@ -35,7 +35,7 @@ export default function PermissionsCrudSection({
     return (
         <div className="admin-card rounded-xl border overflow-hidden">
             {/* Filter & Action Header */}
-            <div className="p-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+            <div className="p-4 border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
                 <div className="admin-scroll-strip flex items-center gap-1.5 overflow-x-auto min-w-0 pb-2.5 sm:pb-2 sm:-mb-2">
                     <button
                         type="button"
@@ -91,29 +91,29 @@ export default function PermissionsCrudSection({
                     onAction={onOpenCreatePermission}
                 />
             ) : (
-                <div className="divide-y divide-zinc-800">
+                <div className="divide-y divide-[var(--border)]">
                     {filteredPermissions.map((perm) => (
                         <div
                             key={perm.id}
-                            className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-800/30 transition-colors"
+                            className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[color-mix(in_srgb,var(--surface-elevated)_45%,transparent)] transition-colors"
                         >
                             <div className="space-y-1 min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs font-mono font-semibold text-emerald-300 break-all max-w-full">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[var(--bg)] border border-[var(--border)] text-xs font-mono font-semibold text-emerald-300 break-all max-w-full">
                                         <HiOutlineKey className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                                         {perm.name}
                                     </span>
-                                    <span className="px-2 py-0.5 rounded bg-zinc-800/80 border border-zinc-700 text-[10px] font-medium text-zinc-300">
+                                    <span className="px-2 py-0.5 rounded bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[10px] font-medium text-[var(--text)]">
                                         {perm.group}
                                     </span>
                                 </div>
                                 {perm.description && (
-                                    <p className="text-xs text-zinc-400">
+                                    <p className="text-xs text-[var(--text-muted)]">
                                         {perm.description}
                                     </p>
                                 )}
                                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                    <span className="text-[10px] text-zinc-500">
+                                    <span className="text-[10px] text-[var(--text-muted)]">
                                         Assigned to:
                                     </span>
                                     {(perm.roles || []).map((roleName) => {
@@ -137,7 +137,7 @@ export default function PermissionsCrudSection({
                                 <button
                                     type="button"
                                     onClick={() => onOpenEditPermission(perm)}
-                                    className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
+                                    className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer"
                                     title="Edit permission"
                                     aria-label={`Edit permission ${perm.name}`}
                                 >
@@ -146,7 +146,7 @@ export default function PermissionsCrudSection({
                                 <button
                                     type="button"
                                     onClick={() => onDeletePermission(perm)}
-                                    className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                                    className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                                     title="Delete permission"
                                     aria-label={`Delete permission ${perm.name}`}
                                 >

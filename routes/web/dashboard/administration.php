@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\Admin\GlobalProjectCategoryController;
+use App\Http\Controllers\Admin\GlobalSkillCategoryController;
+use App\Http\Controllers\Admin\GlobalSkillController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MemberPortfolioController;
-use App\Http\Controllers\Admin\RolePermissionController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use Illuminate\Support\Facades\Route;
 
-// ── System & Activity Logs (permission: logs.view) ──
+// System & Activity Logs (permission: logs.view)
 Route::middleware('permission:logs.view')
     ->prefix('logs')
     ->name('logs.')
@@ -14,7 +18,7 @@ Route::middleware('permission:logs.view')
         Route::get('/', [LogController::class, 'index'])->name('index');
     });
 
-// ── Member Accounts & Portfolios ──
+// Member Accounts & Portfolios
 Route::prefix('members')->name('members.')->group(function () {
     Route::get('/', [MemberPortfolioController::class, 'index'])
         ->middleware('permission:members.view')
@@ -36,16 +40,16 @@ Route::prefix('members')->name('members.')->group(function () {
         ->name('skills.promote');
 });
 
-// ── Spatie Roles & Permissions (RBAC) ──
+// Spatie Roles & Permissions (RBAC)
 Route::prefix('roles')->name('roles.')->group(function () {
-    Route::get('/', [RolePermissionController::class, 'index'])
+    Route::get('/', [RoleController::class, 'index'])
         ->middleware('permission:roles.manage|permissions.manage')
         ->name('index');
 
     Route::middleware('permission:roles.manage')->group(function () {
-        Route::post('/', [RolePermissionController::class, 'storeRole'])->name('store');
-        Route::put('/{role}', [RolePermissionController::class, 'updateRole'])->name('update');
-        Route::delete('/{role}', [RolePermissionController::class, 'destroyRole'])->name('destroy');
+        Route::post('/', [RoleController::class, 'store'])->name('store');
+        Route::put('/{role}', [RoleController::class, 'update'])->name('update');
+        Route::delete('/{role}', [RoleController::class, 'destroy'])->name('destroy');
     });
 });
 
@@ -53,28 +57,27 @@ Route::middleware('permission:permissions.manage')
     ->prefix('permissions')
     ->name('permissions.')
     ->group(function () {
-        Route::post('/', [RolePermissionController::class, 'storePermission'])->name('store');
-        Route::put('/{permission}', [RolePermissionController::class, 'updatePermission'])->name('update');
-        Route::delete('/{permission}', [RolePermissionController::class, 'destroyPermission'])->name('destroy');
+        Route::post('/', [PermissionController::class, 'store'])->name('store');
+        Route::put('/{permission}', [PermissionController::class, 'update'])->name('update');
+        Route::delete('/{permission}', [PermissionController::class, 'destroy'])->name('destroy');
     });
 
-// ── Global Platform Settings (permission: settings.manage) ──
+// Global Platform Settings (permission: settings.manage)
 Route::middleware('permission:settings.manage')
     ->prefix('settings')
     ->name('settings.')
     ->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
 
-        Route::post('/global-skills', [SettingController::class, 'storeGlobalSkill'])->name('skills.store');
-        Route::put('/global-skills/{techStack}', [SettingController::class, 'updateGlobalSkill'])->name('skills.update');
-        Route::delete('/global-skills/{techStack}', [SettingController::class, 'destroyGlobalSkill'])->name('skills.destroy');
+        Route::post('/global-skills', [GlobalSkillController::class, 'store'])->name('skills.store');
+        Route::put('/global-skills/{techStack}', [GlobalSkillController::class, 'update'])->name('skills.update');
+        Route::delete('/global-skills/{techStack}', [GlobalSkillController::class, 'destroy'])->name('skills.destroy');
 
-        Route::post('/categories', [SettingController::class, 'storeCategory'])->name('categories.store');
-        Route::put('/categories/{category}', [SettingController::class, 'updateCategory'])->name('categories.update');
-        Route::delete('/categories/{category}', [SettingController::class, 'destroyCategory'])->name('categories.destroy');
+        Route::post('/categories', [GlobalSkillCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [GlobalSkillCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [GlobalSkillCategoryController::class, 'destroy'])->name('categories.destroy');
 
-        Route::post('/project-categories', [SettingController::class, 'storeProjectCategory'])->name('project-categories.store');
-        Route::put('/project-categories/{projectCategory}', [SettingController::class, 'updateProjectCategory'])->name('project-categories.update');
-        Route::delete('/project-categories/{projectCategory}', [SettingController::class, 'destroyProjectCategory'])->name('project-categories.destroy');
+        Route::post('/project-categories', [GlobalProjectCategoryController::class, 'store'])->name('project-categories.store');
+        Route::put('/project-categories/{projectCategory}', [GlobalProjectCategoryController::class, 'update'])->name('project-categories.update');
+        Route::delete('/project-categories/{projectCategory}', [GlobalProjectCategoryController::class, 'destroy'])->name('project-categories.destroy');
     });
-

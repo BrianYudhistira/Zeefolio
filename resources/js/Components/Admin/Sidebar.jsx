@@ -1,10 +1,8 @@
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
 import { Link } from "@inertiajs/react";
-import { useAdminTheme } from "@/Hooks/useAdminTheme";
-import {
-    getBrandSuffix,
-    hasUserPermission,
-} from "@/Utils/permissionHelpers";
+import { useAdminTheme } from "@/Contexts/AdminThemeContext";
+import { getBrandSuffix } from "@/Utils/brandHelpers";
+import { hasUserPermission } from "@/Utils/permissionHelpers";
 import {
     HiOutlineSquares2X2,
     HiOutlineFolderOpen,

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\UserNotification;
 use App\Services\LogService;
-use Illuminate\Database\Eloquent\Collection;
+use App\Services\UserNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\StreamedEvent;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -20,10 +19,15 @@ class NotificationStreamController extends Controller
     private const RECONNECT_DELAY_MS = 3000;
     private const CLI_SERVER_RECONNECT_DELAY_MS = 4000;
 
+    public function __construct(
+        protected LogService $logService,
+        protected UserNotificationService $userNotificationService,
+    ) {}
+
     /**
      * Stream new user notifications in real time using Laravel's native SSE eventStream().
      */
-    public function index(Request $request, LogService $logService): StreamedResponse
+    public function index(Request $request): StreamedResponse
     {
         $userId = (int) $request->user()->id;
         $cursorId = $this->resolveCursorId($request);
@@ -39,7 +43,7 @@ class NotificationStreamController extends Controller
             : self::RECONNECT_DELAY_MS;
 
         return response()->eventStream(
-            callback: fn (): \Generator => $this->streamEvents($userId, $cursorId, $logService, $shortCycle),
+            callback: fn (): \Generator => $this->streamEvents($userId, $cursorId, $shortCycle),
             endStreamWith: new StreamedEvent(
                 event: 'cycle-end',
                 data: json_encode(['reconnect_in_ms' => $reconnectDelayMs]) ?: "{\"reconnect_in_ms\":{$reconnectDelayMs}}",
@@ -53,16 +57,13 @@ class NotificationStreamController extends Controller
     private function streamEvents(
         int $userId,
         int $cursorId,
-        LogService $logService,
         bool $shortCycle = false,
     ): \Generator {
         if ($shortCycle) {
-            // Built-in php artisan serve handles 1 worker by default (e.g. without --no-reload);
-            // flush pending notifications once so concurrent admin requests never stall.
-            foreach ($this->fetchNewNotifications($userId, $cursorId) as $notification) {
+            foreach ($this->userNotificationService->fetchStreamNotifications($userId, $cursorId) as $notification) {
                 yield new StreamedEvent(
                     event: 'notification',
-                    data: $notification->toPayload($logService),
+                    data: $notification->toPayload($this->logService),
                 );
             }
 
@@ -77,14 +78,14 @@ class NotificationStreamController extends Controller
         $lastHeartbeatAt = $startedAt;
 
         while ((time() - $startedAt) < self::STREAM_DURATION_SECONDS) {
-            $notifications = $this->fetchNewNotifications($userId, $cursorId);
+            $notifications = $this->userNotificationService->fetchStreamNotifications($userId, $cursorId);
 
             foreach ($notifications as $notification) {
                 $cursorId = (int) $notification->id;
 
                 yield new StreamedEvent(
                     event: 'notification',
-                    data: $notification->toPayload($logService),
+                    data: $notification->toPayload($this->logService),
                 );
             }
 
@@ -120,31 +121,5 @@ class NotificationStreamController extends Controller
         }
 
         return max(0, (int) $request->query('last_id', 0));
-    }
-
-    /**
-     * @return Collection<int, UserNotification>
-     */
-    private function fetchNewNotifications(int $userId, int $afterId): Collection
-    {
-        return UserNotification::with('actor:id,name,username')
-            ->where('user_id', $userId)
-            ->where('is_popup_hidden', false)
-            ->where('id', '>', $afterId)
-            ->orderBy('id')
-            ->limit(15)
-            ->get([
-                'id',
-                'user_id',
-                'actor_id',
-                'module',
-                'type',
-                'title',
-                'message',
-                'action_url',
-                'is_popup_hidden',
-                'read_at',
-                'created_at',
-            ]);
     }
 }

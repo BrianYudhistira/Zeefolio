@@ -1,12 +1,15 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Head, router, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import MobileFab from "@/Components/Admin/MobileFab";
 import ConfirmDeleteModal from "@/Components/UI/ConfirmDeleteModal";
+import PillTabs from "@/Components/UI/PillTabs";
 import MemberStatsGrid from "@/Components/Admin/Members/MemberStatsGrid";
 import MemberListCard from "@/Components/Admin/Members/MemberListCard";
 import MemberDetailPanel from "@/Components/Admin/Members/MemberDetailPanel";
 import MemberFormModal from "@/Components/Admin/Members/MemberFormModal";
+import { useConfirmDelete } from "@/Hooks/useConfirmDelete";
+import { scrollToElementOnMobile } from "@/Utils/scrollHelpers";
 
 export default function MembersIndex({
     members = [],
@@ -24,8 +27,13 @@ export default function MembersIndex({
     const [modalOpen, setModalOpen] = useState(false);
     const [editingMember, setEditingMember] = useState(null);
 
-    const [memberToDelete, setMemberToDelete] = useState(null);
-    const [deleting, setDeleting] = useState(false);
+    const {
+        target: memberToDelete,
+        deleting,
+        requestDelete: setMemberToDelete,
+        cancelDelete: cancelMemberDelete,
+        confirmDelete: runDeleteMember,
+    } = useConfirmDelete();
     const detailRef = useRef(null);
 
     const canManageRoleAssignment =
@@ -40,26 +48,32 @@ export default function MembersIndex({
         status: "active",
     });
 
-    const filteredMembers = members.filter((m) => {
-        if (roleFilter !== "all" && m.role !== roleFilter) return false;
+    const filteredMembers = useMemo(() => {
         const q = search.toLowerCase();
-        return (
-            m.name?.toLowerCase().includes(q) ||
-            m.username?.toLowerCase().includes(q) ||
-            m.email?.toLowerCase().includes(q)
-        );
-    });
+        return members.filter((m) => {
+            if (roleFilter !== "all" && m.role !== roleFilter) return false;
+            return (
+                m.name?.toLowerCase().includes(q) ||
+                m.username?.toLowerCase().includes(q) ||
+                m.email?.toLowerCase().includes(q)
+            );
+        });
+    }, [members, roleFilter, search]);
 
     const selectedMember =
         filteredMembers.find((m) => m.id === selectedId) ||
         filteredMembers[0] ||
         null;
 
-    const superAdminCount = members.filter(
-        (m) => m.role === "superadmin"
-    ).length;
-    const adminCount = members.filter((m) => m.role === "admin").length;
-    const memberCount = members.filter((m) => m.role === "member").length;
+    const { superAdminCount, adminCount, memberCount } = useMemo(
+        () => ({
+            superAdminCount: members.filter((m) => m.role === "superadmin")
+                .length,
+            adminCount: members.filter((m) => m.role === "admin").length,
+            memberCount: members.filter((m) => m.role === "member").length,
+        }),
+        [members]
+    );
 
     const openCreateAccount = () => {
         setEditingMember(null);
@@ -114,14 +128,7 @@ export default function MembersIndex({
     const handleSelectMember = (id) => {
         setSelectedId(id);
         setMobileSection("detail");
-        if (typeof window !== "undefined" && window.innerWidth < 1024) {
-            requestAnimationFrame(() => {
-                detailRef.current?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                });
-            });
-        }
+        scrollToElementOnMobile(detailRef, "start");
     };
 
     const handleRoleFilterChange = (nextRole) => {
@@ -131,20 +138,16 @@ export default function MembersIndex({
 
     const confirmDeleteAccount = () => {
         if (!memberToDelete) return;
-        const deletedId = memberToDelete.id;
-        setDeleting(true);
-
-        router.delete(route("admin.members.destroy", deletedId), {
-            preserveScroll: true,
-            onSuccess: () => {
-                if (selectedId === deletedId) {
-                    const remaining = members.filter((m) => m.id !== deletedId);
+        runDeleteMember(route("admin.members.destroy", memberToDelete.id), {
+            onSuccess: (deleted) => {
+                if (selectedId === deleted.id) {
+                    const remaining = members.filter(
+                        (m) => m.id !== deleted.id
+                    );
                     setSelectedId(remaining[0]?.id || null);
                 }
-                setMemberToDelete(null);
                 setMobileSection("list");
             },
-            onFinish: () => setDeleting(false),
         });
     };
 
@@ -175,38 +178,25 @@ export default function MembersIndex({
                 />
 
                 {/* Mobile Master-Detail Switcher (< lg) */}
-                <div
-                    role="tablist"
-                    aria-label="Account views"
-                    className="lg:hidden admin-pill-track grid grid-cols-2 gap-1 p-1 rounded-xl border"
-                >
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={mobileSection === "list"}
-                        onClick={() => setMobileSection("list")}
-                        className={`py-2.5 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer truncate ${
-                            mobileSection === "list"
-                                ? "admin-pill-active"
-                                : "admin-pill-inactive"
-                        }`}
-                    >
-                        Accounts ({filteredMembers.length})
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={mobileSection === "detail"}
-                        onClick={() => setMobileSection("detail")}
-                        className={`py-2.5 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer truncate ${
-                            mobileSection === "detail"
-                                ? "admin-pill-active"
-                                : "admin-pill-inactive"
-                        }`}
-                    >
-                        {selectedMember ? selectedMember.name : "Account Detail"}
-                    </button>
-                </div>
+                <PillTabs
+                    ariaLabel="Account views"
+                    value={mobileSection}
+                    onChange={setMobileSection}
+                    className="lg:hidden grid grid-cols-2 w-full"
+                    buttonClassName="py-2.5 px-3 truncate"
+                    tabs={[
+                        {
+                            value: "list",
+                            label: `Accounts (${filteredMembers.length})`,
+                        },
+                        {
+                            value: "detail",
+                            label: selectedMember
+                                ? selectedMember.name
+                                : "Account Detail",
+                        },
+                    ]}
+                />
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
                     <MemberListCard
@@ -258,7 +248,7 @@ export default function MembersIndex({
                     memberToDelete ? (
                         <>
                             Are you sure you want to permanently delete{" "}
-                            <span className="text-zinc-200 font-medium">
+                            <span className="text-[var(--text)] font-medium">
                                 {memberToDelete.name} (@
                                 {memberToDelete.username})
                             </span>{" "}
@@ -268,7 +258,7 @@ export default function MembersIndex({
                 }
                 confirmLabel="Delete Account"
                 processing={deleting}
-                onClose={() => setMemberToDelete(null)}
+                onClose={cancelMemberDelete}
                 onConfirm={confirmDeleteAccount}
             />
         </>

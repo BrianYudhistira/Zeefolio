@@ -5,7 +5,7 @@ import {
     DialogTitle,
 } from "@headlessui/react";
 import { HiXMark } from "react-icons/hi2";
-import { useAdminTheme } from "@/Hooks/useAdminTheme";
+import { useAdminTheme } from "@/Contexts/AdminThemeContext";
 
 export default function AdminModal({
     open,
@@ -54,21 +54,21 @@ export default function AdminModal({
                 >
                     <DialogPanel
                         transition
-                        className={`w-full ${maxWidthClass} ${panelRadius} bg-zinc-900 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-all duration-150 data-[closed]:opacity-0 data-[closed]:scale-95 ${panelClassName}`}
+                        className={`w-full ${maxWidthClass} ${panelRadius} bg-[var(--surface)] border border-[var(--border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-all duration-150 data-[closed]:opacity-0 data-[closed]:scale-95 ${panelClassName}`}
                     >
                         {(title || showCloseButton) && (
-                            <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-zinc-800 flex items-center justify-between gap-3 shrink-0">
+                            <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
                                 <div className="min-w-0">
                                     {title && (
                                         <DialogTitle
                                             as="h3"
-                                            className="text-sm font-semibold text-zinc-100 truncate"
+                                            className="text-sm font-semibold text-[var(--text)] truncate"
                                         >
                                             {title}
                                         </DialogTitle>
                                     )}
                                     {subtitle && (
-                                        <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                                        <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                                             {subtitle}
                                         </p>
                                     )}
@@ -81,7 +81,7 @@ export default function AdminModal({
                                         disabled={preventClose}
                                         aria-label="Close modal"
                                         title="Close"
-                                        className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
+                                        className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
                                     >
                                         <HiXMark className="w-5 h-5" />
                                     </button>

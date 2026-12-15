@@ -1,18 +1,14 @@
-import { useState } from "react";
 import { Link, useForm } from "@inertiajs/react";
 import AdminAuthLayout from "@/Layouts/AdminAuthLayout";
+import FormField from "@/Components/UI/FormField";
+import PasswordInput from "@/Components/UI/PasswordInput";
 import {
     HiOutlineEnvelope,
-    HiOutlineEye,
-    HiOutlineEyeSlash,
-    HiOutlineLockClosed,
     HiArrowRight,
     HiCheck,
 } from "react-icons/hi2";
 
 export default function Login() {
-    const [showPassword, setShowPassword] = useState(false);
-
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
         password: "",
@@ -44,86 +40,44 @@ export default function Login() {
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Email */}
-                <div className="space-y-1.5">
-                    <label
-                        htmlFor="login-email"
-                        className="block text-xs font-medium text-[var(--text)]"
-                    >
-                        Email Address
-                    </label>
-                    <div className="relative">
-                        <HiOutlineEnvelope
-                            className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                            aria-hidden="true"
-                        />
-                        <input
-                            id="login-email"
-                            type="email"
-                            name="email"
-                            required
-                            autoFocus
-                            autoComplete="email"
-                            placeholder="you@example.com"
-                            value={data.email}
-                            onChange={(e) => setData("email", e.target.value)}
-                            aria-invalid={Boolean(errors.email)}
-                            className="admin-input w-full text-sm pl-10 pr-3.5 py-2.5 rounded-lg border outline-none transition-colors"
-                        />
-                    </div>
-                    {errors.email && (
-                        <p className="text-xs text-[var(--danger)]">
-                            {errors.email}
-                        </p>
-                    )}
-                </div>
+                <FormField
+                    id="login-email"
+                    label="Email Address"
+                    icon={HiOutlineEnvelope}
+                    error={errors.email}
+                >
+                    <input
+                        id="login-email"
+                        type="email"
+                        name="email"
+                        required
+                        autoFocus
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        value={data.email}
+                        onChange={(e) => setData("email", e.target.value)}
+                        aria-invalid={Boolean(errors.email)}
+                        className="admin-input w-full text-sm pl-10 pr-3.5 py-2.5 rounded-lg border outline-none transition-colors"
+                    />
+                </FormField>
 
                 {/* Password */}
-                <div className="space-y-1.5">
-                    <label
-                        htmlFor="login-password"
-                        className="block text-xs font-medium text-[var(--text)]"
-                    >
-                        Password
-                    </label>
-                    <div className="relative">
-                        <HiOutlineLockClosed
-                            className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                            aria-hidden="true"
-                        />
-                        <input
-                            id="login-password"
-                            type={showPassword ? "text" : "password"}
-                            name="password"
-                            required
-                            autoComplete="current-password"
-                            placeholder="Enter your password"
-                            value={data.password}
-                            onChange={(e) => setData("password", e.target.value)}
-                            aria-invalid={Boolean(errors.password)}
-                            className="admin-input w-full text-sm pl-10 pr-11 py-2.5 rounded-lg border outline-none transition-colors"
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword((prev) => !prev)}
-                            className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-md text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
-                            aria-label={
-                                showPassword ? "Hide password" : "Show password"
-                            }
-                            aria-pressed={showPassword}
-                        >
-                            {showPassword ? (
-                                <HiOutlineEyeSlash className="w-4 h-4" />
-                            ) : (
-                                <HiOutlineEye className="w-4 h-4" />
-                            )}
-                        </button>
-                    </div>
-                    {errors.password && (
-                        <p className="text-xs text-[var(--danger)]">
-                            {errors.password}
-                        </p>
-                    )}
-                </div>
+                <FormField
+                    id="login-password"
+                    label="Password"
+                    error={errors.password}
+                >
+                    <PasswordInput
+                        id="login-password"
+                        name="password"
+                        required
+                        autoComplete="current-password"
+                        placeholder="Enter your password"
+                        value={data.password}
+                        onChange={(e) => setData("password", e.target.value)}
+                        hasError={Boolean(errors.password)}
+                    />
+                </FormField>
 
                 {/* Remember Me */}
                 <div className="flex items-center justify-between pt-0.5">

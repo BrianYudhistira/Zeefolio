@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Head, router, useForm } from "@inertiajs/react";
+import { Head, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import MobileFab from "@/Components/Admin/MobileFab";
 import { HiOutlinePlus } from "react-icons/hi2";
@@ -7,16 +7,21 @@ import EmptyState from "@/Components/UI/EmptyState";
 import ConfirmDeleteModal from "@/Components/UI/ConfirmDeleteModal";
 import ExperienceCardItem from "@/Components/Admin/Experiences/ExperienceCardItem";
 import ExperienceFormModal from "@/Components/Admin/Experiences/ExperienceFormModal";
-import {
-    formatDateInput,
-    parseSkillNames,
-} from "@/Components/Admin/Experiences/ExperienceCardItem";
+import { formatDateInput } from "@/Utils/dateHelpers";
+import { parseSkillNames } from "@/Utils/skillHelpers";
+import { toggleArrayItem } from "@/Utils/arrayHelpers";
+import { useConfirmDelete } from "@/Hooks/useConfirmDelete";
 
 export default function ExperiencesIndex({ experiences = [], skills = [] }) {
     const [editingItem, setEditingItem] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
-    const [expToDelete, setExpToDelete] = useState(null);
-    const [deleting, setDeleting] = useState(false);
+    const {
+        target: expToDelete,
+        deleting,
+        requestDelete: setExpToDelete,
+        cancelDelete: cancelExpDelete,
+        confirmDelete: runDeleteExp,
+    } = useConfirmDelete();
 
     const { data, setData, post, put, processing, errors, reset, clearErrors } =
         useForm({
@@ -53,12 +58,7 @@ export default function ExperiencesIndex({ experiences = [], skills = [] }) {
     };
 
     const toggleSkill = (skillId) => {
-        setData(
-            "skill_ids",
-            data.skill_ids.includes(skillId)
-                ? data.skill_ids.filter((id) => id !== skillId)
-                : [...data.skill_ids, skillId]
-        );
+        setData("skill_ids", toggleArrayItem(data.skill_ids, skillId));
     };
 
     const openCreate = () => {
@@ -108,14 +108,7 @@ export default function ExperiencesIndex({ experiences = [], skills = [] }) {
 
     const confirmDelete = () => {
         if (!expToDelete) return;
-        setDeleting(true);
-        router.delete(route("admin.experiences.destroy", expToDelete.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                setExpToDelete(null);
-            },
-            onFinish: () => setDeleting(false),
-        });
+        runDeleteExp(route("admin.experiences.destroy", expToDelete.id));
     };
 
     return (
@@ -192,7 +185,7 @@ export default function ExperiencesIndex({ experiences = [], skills = [] }) {
                 }
                 confirmLabel="Delete Experience"
                 processing={deleting}
-                onClose={() => setExpToDelete(null)}
+                onClose={cancelExpDelete}
                 onConfirm={confirmDelete}
             />
         </>

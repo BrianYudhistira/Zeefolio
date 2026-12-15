@@ -7,12 +7,6 @@ export function groupPermissions(permissions = []) {
     }, {});
 }
 
-export function togglePermissionList(current = [], permName) {
-    return current.includes(permName)
-        ? current.filter((p) => p !== permName)
-        : [...current, permName];
-}
-
 export function hasUserPermission(user, permission) {
     if (!user) return false;
     const roles = Array.isArray(user.role_names) ? user.role_names : [];
@@ -21,8 +15,4 @@ export function hasUserPermission(user, permission) {
         ? user.permission_names
         : [];
     return perms.includes(permission);
-}
-
-export function getBrandSuffix(appName = "ZeeFolio") {
-    return appName.toLowerCase() === "zeefolio" ? "eeFolio" : appName;
 }

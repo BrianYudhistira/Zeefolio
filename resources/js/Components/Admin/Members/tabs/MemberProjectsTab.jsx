@@ -6,27 +6,27 @@ export default function MemberProjectsTab({ selectedMember }) {
     return (
         <div className="space-y-3">
             {projects.length === 0 ? (
-                <p className="text-xs text-zinc-500 py-6 text-center">
+                <p className="text-xs text-[var(--text-muted)] py-6 text-center">
                     No projects added by this member yet.
                 </p>
             ) : (
                 projects.map((project) => (
                     <div
                         key={project.id}
-                        className="p-3.5 sm:p-4 rounded-lg bg-zinc-950/60 border border-zinc-800 flex items-start justify-between gap-3 sm:gap-4"
+                        className="p-3.5 sm:p-4 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex items-start justify-between gap-3 sm:gap-4"
                     >
                         <div className="space-y-1 min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <p className="text-sm font-medium text-zinc-100 truncate max-w-full">
+                                <p className="text-sm font-medium text-[var(--text)] truncate max-w-full">
                                     {project.title}
                                 </p>
                                 {project.project_type && (
-                                    <span className="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-[10px] text-zinc-300 capitalize shrink-0">
+                                    <span className="px-2 py-0.5 rounded bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[10px] text-[var(--text)] capitalize shrink-0">
                                         {project.project_type}
                                     </span>
                                 )}
                             </div>
-                            <p className="text-xs text-zinc-400 line-clamp-2">
+                            <p className="text-xs text-[var(--text-muted)] line-clamp-2">
                                 {project.description}
                             </p>
                             {project.tech_stacks?.length > 0 && (
@@ -34,7 +34,7 @@ export default function MemberProjectsTab({ selectedMember }) {
                                     {project.tech_stacks.map((t) => (
                                         <span
                                             key={t}
-                                            className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-400"
+                                            className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[10px] text-[var(--text-muted)]"
                                         >
                                             {t}
                                         </span>
@@ -55,7 +55,7 @@ export default function MemberProjectsTab({ selectedMember }) {
                                 rel="noopener noreferrer"
                                 aria-label={`Open ${project.title} public detail`}
                                 title="Open project detail"
-                                className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors shrink-0"
+                                className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-elevated)] transition-colors shrink-0"
                             >
                                 <HiOutlineArrowTopRightOnSquare className="w-4 h-4" />
                             </a>

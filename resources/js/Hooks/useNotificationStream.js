@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ADMIN_EVENTS } from "@/Utils/adminEvents";
 
 const DEFAULT_RECONNECT_DELAY_MS = 3000;
 const ERROR_RECONNECT_DELAY_MS = 5000;
@@ -57,7 +58,7 @@ export function useNotificationStream({
                 });
 
                 window.dispatchEvent(
-                    new CustomEvent("admin:sse-notification", {
+                    new CustomEvent(ADMIN_EVENTS.SSE_NOTIFICATION, {
                         detail: incoming,
                     })
                 );

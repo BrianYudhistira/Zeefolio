@@ -30,7 +30,7 @@ export default function GlobalSkillModal({
                     <div className="space-y-1.5">
                         <label
                             htmlFor="global-skill-name"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Skill Name (Default)
                         </label>
@@ -57,7 +57,7 @@ export default function GlobalSkillModal({
                         <div className="flex items-center justify-between gap-2">
                             <label
                                 htmlFor="global-skill-icon"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Devicon Name / Class
                             </label>
@@ -83,17 +83,17 @@ export default function GlobalSkillModal({
                                 aria-invalid={Boolean(skillForm.errors.icon)}
                                 className="admin-input flex-1 min-w-0 text-sm px-3.5 py-2 rounded-lg border outline-none transition-colors"
                             />
-                            <div className="w-10 h-10 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex items-center justify-center shrink-0">
                                 {previewIconClass ? (
                                     <i
                                         className={`${previewIconClass} text-xl`}
                                     />
                                 ) : (
-                                    <span className="text-xs text-zinc-600">
+                                    <span className="text-xs text-[var(--text-muted)]/70">
                                         {skillForm.data.name
                                             ?.trim()
                                             .charAt(0)
-                                            .toUpperCase() || "—"}
+                                            .toUpperCase() || "â€”"}
                                     </span>
                                 )}
                             </div>
@@ -108,7 +108,7 @@ export default function GlobalSkillModal({
                     <div className="space-y-1.5">
                         <label
                             htmlFor="global-skill-category"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Skill Category
                         </label>
@@ -136,7 +136,7 @@ export default function GlobalSkillModal({
                     </div>
                 </div>
 
-                <div className="px-4 sm:px-5 py-3.5 border-t border-zinc-800 bg-zinc-950/60 flex items-center justify-end gap-2 shrink-0">
+                <div className="px-4 sm:px-5 py-3.5 border-t border-[var(--border)] bg-[var(--bg)] flex items-center justify-end gap-2 shrink-0">
                     <button
                         type="button"
                         onClick={onClose}

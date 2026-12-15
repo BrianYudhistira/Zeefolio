@@ -30,7 +30,7 @@ export default function PermissionFormModal({
             onClose={onClose}
             title={
                 editingPermission
-                    ? `Edit Permission — ${editingPermission.name}`
+                    ? `Edit Permission â€” ${editingPermission.name}`
                     : "Create New Permission"
             }
             subtitle="Add a new access rule to assign to roles."
@@ -45,7 +45,7 @@ export default function PermissionFormModal({
                     <div className="space-y-1.5">
                         <label
                             htmlFor="perm-name"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Permission Name
                         </label>
@@ -71,7 +71,7 @@ export default function PermissionFormModal({
                     <div className="space-y-1.5">
                         <label
                             htmlFor="perm-group"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Section / Group
                         </label>
@@ -102,7 +102,7 @@ export default function PermissionFormModal({
                     <div className="space-y-1.5">
                         <label
                             htmlFor="perm-description"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Description
                         </label>
@@ -125,10 +125,10 @@ export default function PermissionFormModal({
                     </div>
 
                     <fieldset className="space-y-2">
-                        <legend className="text-xs font-medium text-zinc-300">
+                        <legend className="text-xs font-medium text-[var(--text)]">
                             Assign to Roles
                         </legend>
-                        <div className="flex flex-wrap gap-1.5 p-2.5 rounded-lg bg-zinc-950 border border-zinc-800">
+                        <div className="flex flex-wrap gap-1.5 p-2.5 rounded-lg bg-[var(--bg)] border border-[var(--border)]">
                             {roles.map((role) => {
                                 const isSuper = role.name === "superadmin";
                                 const selected =
@@ -163,7 +163,7 @@ export default function PermissionFormModal({
                     </fieldset>
                 </div>
 
-                <div className="px-4 sm:px-5 py-3.5 border-t border-zinc-800 bg-zinc-950/60 flex items-center justify-end gap-2 shrink-0">
+                <div className="px-4 sm:px-5 py-3.5 border-t border-[var(--border)] bg-[var(--bg)] flex items-center justify-end gap-2 shrink-0">
                     <button
                         type="button"
                         onClick={onClose}

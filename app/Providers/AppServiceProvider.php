@@ -30,8 +30,12 @@ class AppServiceProvider extends ServiceProvider
 
         Vite::prefetch(concurrency: 3);
 
-        // Superadmin implicitly passes all Gate / Spatie permission checks
-        Gate::before(function (User $user, string $ability) {
+        // Superadmin implicitly passes RBAC ability gates without bypassing model-specific Policies.
+        Gate::before(function (User $user, string $ability, array $arguments = []) {
+            if ($arguments !== []) {
+                return null;
+            }
+
             try {
                 app(RolePermissionService::class)->ensureBootstrapped();
             } catch (\Throwable) {

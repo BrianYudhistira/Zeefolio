@@ -42,7 +42,7 @@ export default function MemberFormModal({
             onClose={onClose}
             title={
                 editingMember
-                    ? `Configure Account — ${editingMember.name}`
+                    ? `Configure Account â€” ${editingMember.name}`
                     : "Create New Account"
             }
             subtitle={
@@ -62,7 +62,7 @@ export default function MemberFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="member-name"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Full Name
                             </label>
@@ -89,7 +89,7 @@ export default function MemberFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="member-username"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Username
                             </label>
@@ -118,7 +118,7 @@ export default function MemberFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="member-email"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Email Address
                             </label>
@@ -145,7 +145,7 @@ export default function MemberFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="member-password"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 {editingMember
                                     ? "New Password (Optional)"
@@ -181,7 +181,7 @@ export default function MemberFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="member-role"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Role
                             </label>
@@ -215,7 +215,7 @@ export default function MemberFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="member-status"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Account Status
                             </label>
@@ -243,15 +243,15 @@ export default function MemberFormModal({
                         </div>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800/80 text-xs text-zinc-400">
-                        <span className="font-medium text-zinc-200 capitalize">
+                    <div className="p-3 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-xs text-[var(--text-muted)]">
+                        <span className="font-medium text-[var(--text)] capitalize">
                             {selectedRoleInfo.label}:{" "}
                         </span>
                         {selectedRoleInfo.description}
                     </div>
                 </div>
 
-                <div className="px-4 sm:px-5 py-3.5 border-t border-zinc-800 bg-zinc-950/60 flex items-center justify-end gap-2 shrink-0">
+                <div className="px-4 sm:px-5 py-3.5 border-t border-[var(--border)] bg-[var(--bg)] flex items-center justify-end gap-2 shrink-0">
                     <button
                         type="button"
                         disabled={form.processing}

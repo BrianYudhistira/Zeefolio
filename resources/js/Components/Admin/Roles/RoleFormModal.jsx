@@ -1,9 +1,7 @@
 import { HiOutlineCheck } from "react-icons/hi2";
 import AdminModal from "@/Components/UI/AdminModal";
-import {
-    groupPermissions,
-    togglePermissionList,
-} from "@/Utils/permissionHelpers";
+import { groupPermissions } from "@/Utils/permissionHelpers";
+import { toggleArrayItem } from "@/Utils/arrayHelpers";
 
 export default function RoleFormModal({
     open,
@@ -21,7 +19,7 @@ export default function RoleFormModal({
         if (isSuperAdmin) return;
         form.setData(
             "permissions",
-            togglePermissionList(form.data.permissions || [], permName)
+            toggleArrayItem(form.data.permissions || [], permName)
         );
     };
 
@@ -31,7 +29,7 @@ export default function RoleFormModal({
             onClose={onClose}
             title={
                 editingRole
-                    ? `Edit Role — ${editingRole.name}`
+                    ? `Edit Role â€” ${editingRole.name}`
                     : "Create New Role"
             }
             subtitle="Set up a role and choose which features it can access."
@@ -47,7 +45,7 @@ export default function RoleFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="role-name"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Role Name
                             </label>
@@ -65,7 +63,7 @@ export default function RoleFormModal({
                                 className="admin-input w-full text-sm px-3.5 py-2 rounded-lg border disabled:opacity-50 outline-none font-mono transition-colors"
                             />
                             {isSystem && (
-                                <p className="text-[11px] text-zinc-500">
+                                <p className="text-[11px] text-[var(--text-muted)]">
                                     System role identifiers cannot be renamed.
                                 </p>
                             )}
@@ -79,7 +77,7 @@ export default function RoleFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="role-description"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Description
                             </label>
@@ -104,7 +102,7 @@ export default function RoleFormModal({
 
                     <fieldset className="space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
-                            <legend className="text-xs font-medium text-zinc-300">
+                            <legend className="text-xs font-medium text-[var(--text)]">
                                 Assigned Permissions (
                                 {isSuperAdmin
                                     ? permissions.length
@@ -121,17 +119,17 @@ export default function RoleFormModal({
                                                 permissions.map((p) => p.name)
                                             )
                                         }
-                                        className="px-2 py-1 rounded text-emerald-400 hover:text-emerald-300 hover:bg-zinc-800/60 transition-colors cursor-pointer"
+                                        className="px-2 py-1 rounded text-emerald-400 hover:text-emerald-300 hover:bg-[color-mix(in_srgb,var(--surface-elevated)_75%,transparent)] transition-colors cursor-pointer"
                                     >
                                         Select All
                                     </button>
-                                    <span className="text-zinc-700">•</span>
+                                    <span className="text-[var(--text-muted)]/50">â€¢</span>
                                     <button
                                         type="button"
                                         onClick={() =>
                                             form.setData("permissions", [])
                                         }
-                                        className="px-2 py-1 rounded text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 transition-colors cursor-pointer"
+                                        className="px-2 py-1 rounded text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[color-mix(in_srgb,var(--surface-elevated)_75%,transparent)] transition-colors cursor-pointer"
                                     >
                                         Clear All
                                     </button>
@@ -139,11 +137,11 @@ export default function RoleFormModal({
                             )}
                         </div>
 
-                        <div className="space-y-3 p-3 rounded-xl bg-zinc-950 border border-zinc-800">
+                        <div className="space-y-3 p-3 rounded-xl bg-[var(--bg)] border border-[var(--border)]">
                             {Object.entries(groupedPermissions).map(
                                 ([groupName, groupPerms]) => (
                                     <div key={groupName} className="space-y-1.5">
-                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                                             {groupName}
                                         </p>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -180,7 +178,7 @@ export default function RoleFormModal({
                                                             className={`w-3.5 h-3.5 rounded flex items-center justify-center border shrink-0 ${
                                                                 checked
                                                                     ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
-                                                                    : "border-zinc-700"
+                                                                    : "border-[var(--border-strong)]"
                                                             }`}
                                                         >
                                                             {checked && (
@@ -201,7 +199,7 @@ export default function RoleFormModal({
                     </fieldset>
                 </div>
 
-                <div className="px-4 sm:px-5 py-3.5 border-t border-zinc-800 bg-zinc-950/60 flex items-center justify-end gap-2 shrink-0">
+                <div className="px-4 sm:px-5 py-3.5 border-t border-[var(--border)] bg-[var(--bg)] flex items-center justify-end gap-2 shrink-0">
                     <button
                         type="button"
                         disabled={form.processing}
