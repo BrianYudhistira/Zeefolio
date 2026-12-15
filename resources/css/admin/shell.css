@@ -1,4 +1,4 @@
-﻿/* ZeeFolio Admin Shell, Sidebar, TopBar, Notifications, Toast & Auth */
+/* ZeeFolio Admin Shell, Sidebar, TopBar, Notifications, Toast & Auth */
 /* Rounded Inset Main Frame */
 .admin-theme .admin-main-frame {
     background-color: var(--bg);
@@ -91,30 +91,60 @@
     color: var(--orange-text);
 }
 
+.admin-theme .admin-sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.admin-theme .admin-sidebar-nav:hover {
+    scrollbar-color: color-mix(in srgb, var(--border-strong) 80%, transparent) transparent;
+}
+
+.admin-theme .admin-sidebar-nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.admin-theme .admin-sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-theme .admin-sidebar-nav::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 9999px;
+}
+
+.admin-theme .admin-sidebar-nav:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--border-strong) 80%, transparent);
+}
+
 .admin-theme .admin-sidebar-footer {
-    border-color: color-mix(in srgb, var(--border) 70%, transparent);
+    border-color: color-mix(in srgb, var(--border) 60%, transparent);
 }
 
 .admin-theme .admin-sidebar-live {
-    background-color: var(--surface);
-    border-color: var(--border);
+    background-color: color-mix(in srgb, var(--surface-elevated) 42%, transparent);
+    border-color: color-mix(in srgb, var(--border) 75%, transparent);
 }
 
 .admin-theme .admin-sidebar-live:hover {
-    background-color: var(--surface-elevated);
-    border-color: var(--border-strong);
+    background-color: color-mix(in srgb, var(--surface-elevated) 82%, transparent);
+    border-color: color-mix(in srgb, var(--orange) 28%, var(--border-strong));
 }
 
-.admin-theme .admin-sidebar-live-icon-active {
-    background-color: color-mix(in srgb, var(--emerald) 14%, transparent);
-    border-color: color-mix(in srgb, var(--emerald) 28%, transparent);
-    color: var(--emerald);
-}
-
-.admin-theme .admin-sidebar-live-icon-draft {
-    background-color: var(--surface-elevated);
-    border-color: var(--border);
+.admin-theme .admin-sidebar-live-icon {
     color: var(--text-muted);
+}
+
+.admin-theme .admin-sidebar-live:hover .admin-sidebar-live-icon {
+    color: var(--text);
+}
+
+.admin-theme .admin-sidebar-live-status[data-active="true"] {
+    color: var(--success);
+}
+
+.admin-theme .admin-sidebar-live-status[data-active="false"] {
+    color: var(--amber);
 }
 
 /* Seamless TopBar */

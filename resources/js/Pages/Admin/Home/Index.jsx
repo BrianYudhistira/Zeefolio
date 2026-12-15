@@ -1,21 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Head, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import HeroContentForm from "@/Components/Admin/Home/HeroContentForm";
 import QuickBioSidebar from "@/Components/Admin/Home/QuickBioSidebar";
+import { useObjectUrlPreview } from "@/Hooks/useObjectUrlPreview";
 
 export default function HomeIndex({ home = {}, portfolioMeta = {} }) {
     const [passionInput, setPassionInput] = useState("");
-    const [imagePreview, setImagePreview] = useState(home?.image_url || null);
-    const blobUrlRef = useRef(null);
-
-    useEffect(() => {
-        return () => {
-            if (blobUrlRef.current) {
-                URL.revokeObjectURL(blobUrlRef.current);
-            }
-        };
-    }, []);
+    const { preview: imagePreview, selectFile: selectImagePreview } =
+        useObjectUrlPreview(home?.image_url || null);
 
     const socialLinks = home?.social_media_links || {};
 
@@ -60,17 +53,7 @@ export default function HomeIndex({ home = {}, portfolioMeta = {} }) {
     const handleImageChange = (e) => {
         const file = e.target.files?.[0] || null;
         setData("image", file);
-        if (blobUrlRef.current) {
-            URL.revokeObjectURL(blobUrlRef.current);
-            blobUrlRef.current = null;
-        }
-        if (file) {
-            const url = URL.createObjectURL(file);
-            blobUrlRef.current = url;
-            setImagePreview(url);
-        } else {
-            setImagePreview(home?.image_url || null);
-        }
+        selectImagePreview(file, home?.image_url || null);
     };
 
     const handleSubmit = (e) => {

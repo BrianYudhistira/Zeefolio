@@ -30,10 +30,10 @@ class AppServiceProvider extends ServiceProvider
 
         Vite::prefetch(concurrency: 3);
 
-        // Superadmin implicitly passes all Gate / Spatie permission checks
-        Gate::before(function (User $user, string $ability) {
-            if ($user->role === User::ROLE_SUPERADMIN) {
-                return true;
+        // Superadmin implicitly passes RBAC ability gates without bypassing model-specific Policies.
+        Gate::before(function (User $user, string $ability, array $arguments = []) {
+            if ($arguments !== []) {
+                return null;
             }
 
             try {
@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
                 // Ignore if database is not yet available
             }
 
-            return $user->isSuperAdmin() ? true : null;
+            return RolePermissionService::isSuperAdmin($user) ? true : null;
         });
     }
 }

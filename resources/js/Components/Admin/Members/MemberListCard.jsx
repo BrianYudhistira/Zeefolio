@@ -41,9 +41,9 @@ export default function MemberListCard({
                 visibleOnMobile ? "block" : "hidden lg:block"
             }`}
         >
-            <div className="p-3.5 sm:p-4 border-b border-zinc-800 space-y-2.5 sm:space-y-3">
+            <div className="p-3.5 sm:p-4 border-b border-[var(--border)] space-y-2.5 sm:space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-xs sm:text-sm font-semibold text-zinc-100 shrink-0">
+                    <h2 className="text-xs sm:text-sm font-semibold text-[var(--text)] shrink-0">
                         Accounts ({members.length})
                     </h2>
                     {onCreateAccount && (
@@ -90,7 +90,7 @@ export default function MemberListCard({
             {members.length === 0 ? (
                 <EmptyState message="No accounts found." />
             ) : (
-                <div className="divide-y divide-zinc-800 lg:max-h-[600px] lg:overflow-y-auto">
+                <div className="divide-y divide-[var(--border)] lg:max-h-[600px] lg:overflow-y-auto">
                     {members.map((member) => {
                         const isSelected = selectedId === member.id;
                         const roleCfg = getRoleConfig(
@@ -109,8 +109,8 @@ export default function MemberListCard({
                                 onClick={() => onSelectMember(member.id)}
                                 className={`w-full text-left p-3 sm:p-4 flex items-center justify-between gap-2.5 sm:gap-3 border-l-2 transition-colors cursor-pointer ${
                                     isSelected
-                                        ? "bg-zinc-800/80 border-l-[var(--orange)]"
-                                        : "border-l-transparent hover:bg-zinc-800/30"
+                                        ? "bg-[var(--surface-elevated)] border-l-[var(--orange)]"
+                                        : "border-l-transparent hover:bg-[color-mix(in_srgb,var(--surface-elevated)_45%,transparent)]"
                                 }`}
                             >
                                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -118,17 +118,17 @@ export default function MemberListCard({
                                         <img
                                             src={member.photo_url}
                                             alt={member.name}
-                                            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover border border-zinc-700 shrink-0"
+                                            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover border border-[var(--border-strong)] shrink-0"
                                         />
                                     ) : (
-                                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0">
-                                            <HiOutlineUserCircle className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-400" />
+                                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                                            <HiOutlineUserCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--text-muted)]" />
                                         </div>
                                     )}
 
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-1.5 sm:gap-2">
-                                            <p className="text-xs sm:text-sm font-medium text-zinc-100 truncate">
+                                            <p className="text-xs sm:text-sm font-medium text-[var(--text)] truncate">
                                                 {member.name}
                                             </p>
                                             <span
@@ -137,15 +137,15 @@ export default function MemberListCard({
                                                 {roleCfg.label}
                                             </span>
                                         </div>
-                                        <p className="text-[11px] sm:text-xs text-zinc-500 truncate">
-                                            @{member.username || "user"} •{" "}
+                                        <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate">
+                                            @{member.username || "user"} â€¢{" "}
                                             {member.email}
                                         </p>
                                     </div>
                                 </div>
 
                                 <div className="text-right shrink-0 space-y-1">
-                                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-zinc-950 border border-zinc-800 text-[10px] text-zinc-400">
+                                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[10px] text-[var(--text-muted)]">
                                         <span
                                             aria-hidden="true"
                                             className={`w-1.5 h-1.5 rounded-full ${statusCfg.dotClass}`}

@@ -3,12 +3,6 @@ import {
     HiOutlineShieldCheck,
     HiOutlineGlobeAlt,
 } from "react-icons/hi2";
-export {
-    ROLE_CONFIG,
-    getRoleConfig,
-    PROFICIENCY_LABELS,
-    STATUS_CONFIG,
-} from "@/Utils/memberHelpers";
 
 export default function MemberStatsGrid({
     totalCount = 0,

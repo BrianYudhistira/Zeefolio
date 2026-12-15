@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Portfolio;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portfolio\SendMessageRequest;
 use App\Mail\SendMailToMe;
 use App\Models\PortfolioUser;
 use App\Models\PortfolioView;
@@ -23,6 +26,7 @@ class PortfolioController extends Controller
     public function __construct(
         protected PortfolioService $portfolioService,
         protected SeoService $seoService,
+        protected LogService $logService,
     ) {}
 
     public function index(Request $request, string $slug): Response|RedirectResponse
@@ -105,7 +109,7 @@ class PortfolioController extends Controller
 
     public function redirectLegacyProjects(): RedirectResponse
     {
-        $defaultSlug = PortfolioUser::orderBy('id')->value('slug') ?? 'brian-yudhistira';
+        $defaultSlug = PortfolioUser::orderBy('id')->value('slug') ?? (string) config('portfolio.default_slug');
 
         return redirect()->route('portfolio.projects', ['slug' => $defaultSlug], 301);
     }
@@ -120,7 +124,7 @@ class PortfolioController extends Controller
 
         $portfolioSlug = $project->portfolioUser?->slug
             ?? PortfolioUser::orderBy('id')->value('slug')
-            ?? 'brian-yudhistira';
+            ?? (string) config('portfolio.default_slug');
 
         return redirect()->route('portfolio.project', [
             'slug' => $portfolioSlug,
@@ -137,7 +141,7 @@ class PortfolioController extends Controller
         }
 
         $viewer = $request->user();
-        $canBypassDraft = $viewer && ($viewer->id === $portfolio->user_id || $viewer->isAdminOrAbove());
+        $canBypassDraft = $viewer && ($viewer->id === $portfolio->user_id || $viewer->can('members.view'));
 
         if (! $portfolio->is_active && ! $canBypassDraft) {
             abort(404, 'This portfolio is currently private.');
@@ -148,7 +152,6 @@ class PortfolioController extends Controller
 
     protected function recordView(Request $request, int $portfolioUserId, string $page, ?int $projectId = null): void
     {
-        // PERF-03: Skip background link prefetch requests triggered by Vite/Inertia
         if (
             str_contains(strtolower((string) $request->header('Purpose')), 'prefetch') ||
             str_contains(strtolower((string) $request->header('Sec-Purpose')), 'prefetch') ||
@@ -168,31 +171,34 @@ class PortfolioController extends Controller
             }
 
             $userAgent = substr((string) $request->userAgent(), 0, 255);
+            $viewedAt = now();
 
-            PortfolioView::create([
-                'portfolio_user_id' => $portfolioUserId,
-                'page' => $page,
-                'project_id' => $projectId,
-                'ip_hash' => $ipHash,
-                'user_agent' => $userAgent ?: null,
-                'viewed_at' => now(),
-            ]);
+            defer(function () use ($portfolioUserId, $page, $projectId, $ipHash, $userAgent, $viewedAt) {
+                try {
+                    PortfolioView::create([
+                        'portfolio_user_id' => $portfolioUserId,
+                        'page' => $page,
+                        'project_id' => $projectId,
+                        'ip_hash' => $ipHash,
+                        'user_agent' => $userAgent ?: null,
+                        'viewed_at' => $viewedAt,
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::warning('Failed to record portfolio view: ' . $e->getMessage());
+                }
+            });
         } catch (\Throwable $e) {
             Log::warning('Failed to record portfolio view: ' . $e->getMessage());
         }
     }
 
-    public function sendMessage(Request $request, ?string $slug = null): RedirectResponse
+    public function sendMessage(SendMessageRequest $request, ?string $slug = null): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'message' => ['required', 'string', 'max:5000'],
-            'portfolio_slug' => ['nullable', 'string', 'max:100'],
-        ]);
+        $validated = $request->validated();
 
         $targetSlug = $slug ?? ($validated['portfolio_slug'] ?? null);
         $recipientEmail = config('mail.to.address');
+        $portfolio = null;
 
         if ($targetSlug) {
             $portfolio = $this->portfolioService->getPublicPortfolioBySlug($targetSlug);
@@ -214,7 +220,7 @@ class PortfolioController extends Controller
             ]);
 
             if (! empty($portfolio?->user_id)) {
-                app(LogService::class)->dispatchNotification(
+                $this->logService->dispatchNotification(
                     recipientId: (int) $portfolio->user_id,
                     actorId: $request->user()?->id,
                     module: 'Portfolio',
@@ -227,7 +233,7 @@ class PortfolioController extends Controller
 
             return redirect()->back()->with('success', 'Message sent successfully!');
         } catch (\Exception $e) {
-            Log::error('Failed to send message: '.$e->getMessage());
+            Log::error('Failed to send message: ' . $e->getMessage());
 
             return redirect()->back()->with('error', 'Failed to send message. Please try again later.');
         }

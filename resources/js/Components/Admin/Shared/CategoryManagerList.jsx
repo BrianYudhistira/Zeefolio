@@ -1,13 +1,30 @@
 import { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import {
-    HiOutlinePencilSquare,
-    HiOutlineTrash,
-    HiOutlinePlus,
     HiOutlineCheck,
+    HiOutlinePencilSquare,
+    HiOutlinePlus,
+    HiOutlineTrash,
     HiXMark,
 } from "react-icons/hi2";
 import { notifyAdmin } from "@/Utils/notify";
+
+const DEFAULT_LABELS = {
+    addLabel: null,
+    addInputId: "category-add-name",
+    addPlaceholder: "Add new category...",
+    addButtonAriaLabel: "Add category",
+    emptyMessage: "No categories yet.",
+    allCategoriesLabel: "All Categories",
+    rowAriaPrefix: "category",
+};
+
+const DEFAULT_MESSAGES = {
+    addSuccessTitle: "Category Added",
+    addSuccessMessage: (name) => `Category "${name}" has been added.`,
+    renameSuccessTitle: "Category Updated",
+    renameSuccessMessage: (name) => `Category renamed to "${name}".`,
+};
 
 export default function CategoryManagerList({
     categories = [],
@@ -15,30 +32,21 @@ export default function CategoryManagerList({
     updateRoute,
     onDeleteCategory,
     deletingId = null,
-    addLabel = null,
-    addInputId = "category-add-name",
-    addPlaceholder = "Add new category...",
-    addButtonAriaLabel = "Add category",
-    emptyMessage = "No categories yet.",
-    addSuccessTitle = "Category Added",
-    addSuccessMessage = (name) => `Category "${name}" has been added.`,
-    renameSuccessTitle = "Category Updated",
-    renameSuccessMessage = (name) => `Category renamed to "${name}".`,
+    labels: customLabels = {},
+    messages: customMessages = {},
     countLabel = (cat) => `${cat.projects_count ?? 0}`,
     badgeText = null,
     showSlug = false,
     capitalizeNames = false,
     selectedCategory = null,
     onSelectCategory = null,
-    allCategoriesLabel = "All Categories",
     allCategoriesCount = 0,
-    listSurfaceClass = "divide-y divide-zinc-800/80 border-t border-zinc-800 pt-1",
-    rowAriaPrefix = "category",
+    listSurfaceClass = "divide-y divide-[var(--border)] border-t border-[var(--border)] pt-1",
 }) {
-    const [editingId, setEditingId] = useState(null);
-    const [renameError, setRenameError] = useState(null);
-    const [savingRename, setSavingRename] = useState(false);
+    const labels = { ...DEFAULT_LABELS, ...customLabels };
+    const messages = { ...DEFAULT_MESSAGES, ...customMessages };
 
+    const [editingId, setEditingId] = useState(null);
     const addForm = useForm({ name: "" });
     const editForm = useForm({ name: "" });
 
@@ -55,8 +63,8 @@ export default function CategoryManagerList({
                 addForm.clearErrors();
                 notifyAdmin({
                     type: "success",
-                    title: addSuccessTitle,
-                    message: addSuccessMessage(trimmed),
+                    title: messages.addSuccessTitle,
+                    message: messages.addSuccessMessage(trimmed),
                 });
             },
         });
@@ -64,25 +72,23 @@ export default function CategoryManagerList({
 
     const startEdit = (cat) => {
         setEditingId(cat.id);
-        setRenameError(null);
         editForm.setData("name", cat.name || "");
         editForm.clearErrors();
     };
 
     const cancelEdit = () => {
         setEditingId(null);
-        setRenameError(null);
         editForm.reset();
         editForm.clearErrors();
     };
 
     const saveEdit = (e, cat) => {
         e?.preventDefault();
-        if (savingRename) return;
+        if (editForm.processing) return;
 
         const trimmed = editForm.data.name.trim();
         if (!trimmed) {
-            setRenameError("Category name cannot be empty.");
+            editForm.setError("name", "Category name cannot be empty.");
             return;
         }
 
@@ -91,62 +97,51 @@ export default function CategoryManagerList({
             return;
         }
 
-        setSavingRename(true);
-        setRenameError(null);
-
-        router.put(
-            route(updateRoute, cat.id),
-            { name: trimmed },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    cancelEdit();
-                    notifyAdmin({
-                        type: "success",
-                        title: renameSuccessTitle,
-                        message: renameSuccessMessage(trimmed),
-                    });
-                },
-                onError: (errors) => {
-                    setRenameError(
-                        errors?.name || "Failed to rename category."
-                    );
-                },
-                onFinish: () => setSavingRename(false),
-            }
-        );
+        editForm.clearErrors();
+        editForm.transform(() => ({ name: trimmed }));
+        editForm.put(route(updateRoute, cat.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                cancelEdit();
+                notifyAdmin({
+                    type: "success",
+                    title: messages.renameSuccessTitle,
+                    message: messages.renameSuccessMessage(trimmed),
+                });
+            },
+        });
     };
 
     return (
         <div className="space-y-3.5">
             {/* Add Category Form */}
             <form onSubmit={handleAdd} className="space-y-1.5">
-                {addLabel && (
+                {labels.addLabel && (
                     <label
-                        htmlFor={addInputId}
-                        className="block text-xs font-medium text-zinc-300"
+                        htmlFor={labels.addInputId}
+                        className="block text-xs font-medium text-[var(--text)]"
                     >
-                        {addLabel}
+                        {labels.addLabel}
                     </label>
                 )}
                 <div className="flex gap-2">
                     <input
-                        id={addInputId}
+                        id={labels.addInputId}
                         type="text"
                         required
                         maxLength={50}
                         value={addForm.data.name}
                         onChange={(e) => addForm.setData("name", e.target.value)}
-                        placeholder={addPlaceholder}
-                        aria-label={addLabel || addButtonAriaLabel}
+                        placeholder={labels.addPlaceholder}
+                        aria-label={labels.addLabel || labels.addButtonAriaLabel}
                         aria-invalid={Boolean(addForm.errors.name)}
                         className="admin-input flex-1 min-w-0 text-xs px-3 py-2 rounded-lg border outline-none transition-colors"
                     />
                     <button
                         type="submit"
                         disabled={addForm.processing || !addForm.data.name.trim()}
-                        title={addButtonAriaLabel}
-                        aria-label={addButtonAriaLabel}
+                        title={labels.addButtonAriaLabel}
+                        aria-label={labels.addButtonAriaLabel}
                         className="admin-btn-secondary admin-btn-md admin-btn-mobile-icon inline-flex items-center justify-center font-medium transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <HiOutlinePlus className="w-4 h-4 shrink-0" />
@@ -175,7 +170,7 @@ export default function CategoryManagerList({
                                 : "admin-pill-inactive border-transparent"
                         }`}
                     >
-                        <span>{allCategoriesLabel}</span>
+                        <span>{labels.allCategoriesLabel}</span>
                         <span className="text-[var(--text-muted)] tabular-nums">
                             {allCategoriesCount}
                         </span>
@@ -186,8 +181,8 @@ export default function CategoryManagerList({
             {/* Category Items */}
             <div className={listSurfaceClass}>
                 {categories.length === 0 ? (
-                    <p className="text-xs text-zinc-500 py-5 text-center">
-                        {emptyMessage}
+                    <p className="text-xs text-[var(--text-muted)] py-5 text-center">
+                        {labels.emptyMessage}
                     </p>
                 ) : (
                     categories.map((cat) => {
@@ -215,8 +210,10 @@ export default function CategoryManagerList({
                                                         "name",
                                                         e.target.value
                                                     );
-                                                    if (renameError) {
-                                                        setRenameError(null);
+                                                    if (editForm.errors.name) {
+                                                        editForm.clearErrors(
+                                                            "name"
+                                                        );
                                                     }
                                                 }}
                                                 onKeyDown={(e) => {
@@ -226,25 +223,27 @@ export default function CategoryManagerList({
                                                     }
                                                 }}
                                                 aria-label={`Rename ${cat.name}`}
-                                                aria-invalid={Boolean(renameError)}
+                                                aria-invalid={Boolean(
+                                                    editForm.errors.name
+                                                )}
                                                 className="admin-input flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-md border outline-none"
                                             />
                                             <button
                                                 type="submit"
-                                                disabled={savingRename}
+                                                disabled={editForm.processing}
                                                 aria-label={`Save rename for ${cat.name}`}
                                                 title="Save"
-                                                className="admin-icon-btn-sm inline-flex items-center justify-center bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-zinc-700 cursor-pointer disabled:opacity-50"
+                                                className="admin-icon-btn-sm inline-flex items-center justify-center bg-[var(--surface-elevated)] hover:bg-[var(--border)] text-[var(--emerald)] border border-[var(--border-strong)] cursor-pointer disabled:opacity-50"
                                             >
                                                 <HiOutlineCheck className="w-3.5 h-3.5" />
                                             </button>
                                             <button
                                                 type="button"
-                                                disabled={savingRename}
+                                                disabled={editForm.processing}
                                                 onClick={cancelEdit}
                                                 aria-label="Cancel rename"
                                                 title="Cancel"
-                                                className="admin-icon-btn-sm inline-flex items-center justify-center bg-zinc-800 hover:bg-zinc-700 text-zinc-400 border border-zinc-700 cursor-pointer disabled:opacity-50"
+                                                className="admin-icon-btn-sm inline-flex items-center justify-center bg-[var(--surface-elevated)] hover:bg-[var(--border)] text-[var(--text-muted)] border border-[var(--border-strong)] cursor-pointer disabled:opacity-50"
                                             >
                                                 <HiXMark className="w-3.5 h-3.5" />
                                             </button>
@@ -272,18 +271,18 @@ export default function CategoryManagerList({
                                                         } ${
                                                             isSelected
                                                                 ? "text-[var(--orange-text)] underline"
-                                                                : "text-zinc-300 hover:text-zinc-100"
+                                                                : "text-[var(--text)] hover:text-[var(--orange-text)]"
                                                         }`}
                                                     >
                                                         {cat.name}{" "}
-                                                        <span className="text-zinc-500 font-normal">
+                                                        <span className="text-[var(--text-muted)] font-normal">
                                                             ({countLabel(cat)})
                                                         </span>
                                                     </button>
                                                 ) : (
                                                     <>
                                                         <span
-                                                            className={`font-medium text-zinc-200 truncate ${
+                                                            className={`font-medium text-[var(--text)] truncate ${
                                                                 capitalizeNames
                                                                     ? "capitalize"
                                                                     : ""
@@ -294,7 +293,7 @@ export default function CategoryManagerList({
                                                         {showSlug && cat.slug && (
                                                             <span
                                                                 title={cat.slug}
-                                                                className="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] text-zinc-500 font-mono truncate max-w-[96px] sm:max-w-[120px] shrink-0"
+                                                                className="px-1.5 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] text-[10px] text-[var(--text-muted)] font-mono truncate max-w-[96px] sm:max-w-[120px] shrink-0"
                                                             >
                                                                 {cat.slug}
                                                             </span>
@@ -305,7 +304,7 @@ export default function CategoryManagerList({
                                                             </span>
                                                         )}
                                                         {countLabel && (
-                                                            <span className="text-zinc-500 font-normal shrink-0 tabular-nums">
+                                                            <span className="text-[var(--text-muted)] font-normal shrink-0 tabular-nums">
                                                                 ({countLabel(cat)})
                                                             </span>
                                                         )}
@@ -317,9 +316,9 @@ export default function CategoryManagerList({
                                                 <button
                                                     type="button"
                                                     onClick={() => startEdit(cat)}
-                                                    aria-label={`Rename ${rowAriaPrefix} ${cat.name}`}
-                                                    title={`Rename ${rowAriaPrefix}`}
-                                                    className="admin-icon-btn-sm inline-flex items-center justify-center text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer"
+                                                    aria-label={`Rename ${labels.rowAriaPrefix} ${cat.name}`}
+                                                    title={`Rename ${labels.rowAriaPrefix}`}
+                                                    className="admin-icon-btn-sm inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer"
                                                 >
                                                     <HiOutlinePencilSquare className="w-3.5 h-3.5" />
                                                 </button>
@@ -329,9 +328,9 @@ export default function CategoryManagerList({
                                                     onClick={() =>
                                                         onDeleteCategory?.(cat)
                                                     }
-                                                    aria-label={`Delete ${rowAriaPrefix} ${cat.name}`}
-                                                    title={`Delete ${rowAriaPrefix}`}
-                                                    className="admin-icon-btn-sm inline-flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
+                                                    aria-label={`Delete ${labels.rowAriaPrefix} ${cat.name}`}
+                                                    title={`Delete ${labels.rowAriaPrefix}`}
+                                                    className="admin-icon-btn-sm inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] transition-colors cursor-pointer disabled:opacity-50"
                                                 >
                                                     <HiOutlineTrash className="w-3.5 h-3.5" />
                                                 </button>
@@ -340,9 +339,9 @@ export default function CategoryManagerList({
                                     )}
                                 </div>
 
-                                {isEditing && renameError && (
+                                {isEditing && editForm.errors.name && (
                                     <p className="text-[11px] text-[var(--danger)]">
-                                        {renameError}
+                                        {editForm.errors.name}
                                     </p>
                                 )}
                             </div>

@@ -36,7 +36,7 @@ export default function ProjectFormModal({
             onClose={onClose}
             title={
                 editingItem
-                    ? `Edit Project — ${editingItem.title}`
+                    ? `Edit Project â€” ${editingItem.title}`
                     : "New Project"
             }
             subtitle="Configure project details, tech stacks, and interface showcase screenshots."
@@ -48,7 +48,7 @@ export default function ProjectFormModal({
             <div
                 role="tablist"
                 aria-label="Project sections"
-                className="px-4 sm:px-5 pt-2.5 border-b border-zinc-800 bg-zinc-950/50 flex items-center gap-2 shrink-0 overflow-x-auto admin-scroll-strip"
+                className="px-4 sm:px-5 pt-2.5 border-b border-[var(--border)] bg-[var(--bg)] flex items-center gap-2 shrink-0 overflow-x-auto admin-scroll-strip"
             >
                 <button
                     type="button"
@@ -59,8 +59,8 @@ export default function ProjectFormModal({
                     onClick={() => setActiveTab("general")}
                     className={`px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         activeTab === "general"
-                            ? "border-zinc-200 text-zinc-100"
-                            : "border-transparent text-zinc-500 hover:text-zinc-300"
+                            ? "border-[var(--orange)] text-[var(--text)]"
+                            : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]"
                     }`}
                 >
                     <span>1. General & Tech Stack</span>
@@ -80,8 +80,8 @@ export default function ProjectFormModal({
                     onClick={() => setActiveTab("showcase")}
                     className={`px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         activeTab === "showcase"
-                            ? "border-zinc-200 text-zinc-100"
-                            : "border-transparent text-zinc-500 hover:text-zinc-300"
+                            ? "border-[var(--orange)] text-[var(--text)]"
+                            : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]"
                     }`}
                 >
                     <HiOutlineRectangleGroup className="w-4 h-4 shrink-0" />
@@ -141,23 +141,23 @@ export default function ProjectFormModal({
                 </div>
 
                 {/* Modal Footer */}
-                <div className="px-4 sm:px-5 py-3 border-t border-zinc-800 bg-zinc-950/60 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                    <div className="text-xs text-zinc-500">
+                <div className="px-4 sm:px-5 py-3 border-t border-[var(--border)] bg-[var(--bg)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div className="text-xs text-[var(--text-muted)]">
                         {activeTab === "general" ? (
                             <button
                                 type="button"
                                 onClick={() => setActiveTab("showcase")}
-                                className="py-1.5 px-1 text-zinc-400 hover:text-zinc-200 underline cursor-pointer"
+                                className="py-1.5 px-1 text-[var(--text-muted)] hover:text-[var(--text)] underline cursor-pointer"
                             >
-                                Showcase ({data.showcases.length}) →
+                                Showcase ({data.showcases.length}) â†’
                             </button>
                         ) : (
                             <button
                                 type="button"
                                 onClick={() => setActiveTab("general")}
-                                className="py-1.5 px-1 text-zinc-400 hover:text-zinc-200 underline cursor-pointer"
+                                className="py-1.5 px-1 text-[var(--text-muted)] hover:text-[var(--text)] underline cursor-pointer"
                             >
-                                ← General Info
+                                â† General Info
                             </button>
                         )}
                     </div>

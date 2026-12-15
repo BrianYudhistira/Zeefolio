@@ -3,17 +3,8 @@ import {
     HiOutlineTrash,
 } from "react-icons/hi2";
 import { getDeviconClass } from "@/Utils/devicon";
-import { formatDateInput, formatMonthYear } from "@/Utils/dateHelpers";
-
-export { formatDateInput, formatMonthYear };
-
-export function parseSkillNames(rawSkills) {
-    if (!rawSkills) return [];
-    return String(rawSkills)
-        .split(",")
-        .map((name) => name.trim())
-        .filter(Boolean);
-}
+import { formatMonthYear } from "@/Utils/dateHelpers";
+import { parseSkillNames } from "@/Utils/skillHelpers";
 
 export default function ExperienceCardItem({
     exp,
@@ -29,17 +20,17 @@ export default function ExperienceCardItem({
             <div className="flex items-start justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <span className="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] sm:text-[11px] font-mono text-zinc-400 tabular-nums">
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] text-[10px] sm:text-[11px] font-mono text-[var(--text-muted)] tabular-nums">
                             #{idx + 1}
                         </span>
-                        <h3 className="text-xs sm:text-sm font-semibold text-zinc-100 truncate max-w-full">
+                        <h3 className="text-xs sm:text-sm font-semibold text-[var(--text)] truncate max-w-full">
                             {exp.position}
                         </h3>
-                        <span className="text-xs text-zinc-400 truncate max-w-full">
+                        <span className="text-xs text-[var(--text-muted)] truncate max-w-full">
                             @ {exp.company}
                         </span>
-                        <span className="px-1.5 sm:px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-[10px] sm:text-[11px] text-zinc-300">
-                            {formatMonthYear(exp.start_date)} —{" "}
+                        <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[10px] sm:text-[11px] text-[var(--text)]">
+                            {formatMonthYear(exp.start_date)} â€”{" "}
                             {formatMonthYear(exp.end_date)}
                         </span>
                     </div>
@@ -50,7 +41,7 @@ export default function ExperienceCardItem({
                         type="button"
                         onClick={() => onEdit(exp)}
                         aria-label={`Edit experience ${exp.position}`}
-                        className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                        className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer"
                         title="Edit"
                     >
                         <HiOutlinePencilSquare className="w-4 h-4" />
@@ -59,7 +50,7 @@ export default function ExperienceCardItem({
                         type="button"
                         onClick={() => onDelete(exp)}
                         aria-label={`Delete experience ${exp.position}`}
-                        className="admin-icon-btn inline-flex items-center justify-center text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                        className="admin-icon-btn inline-flex items-center justify-center text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                         title="Delete"
                     >
                         <HiOutlineTrash className="w-4 h-4" />
@@ -67,7 +58,7 @@ export default function ExperienceCardItem({
                 </div>
             </div>
 
-            <p className="text-xs text-zinc-400 leading-relaxed whitespace-pre-line">
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed whitespace-pre-line">
                 {exp.description}
             </p>
 
@@ -80,7 +71,7 @@ export default function ExperienceCardItem({
                         return (
                             <span
                                 key={`${skillName}-${skillIdx}`}
-                                className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] sm:text-[11px] text-zinc-400"
+                                className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] text-[10px] sm:text-[11px] text-[var(--text-muted)]"
                             >
                                 {iconClass && (
                                     <i

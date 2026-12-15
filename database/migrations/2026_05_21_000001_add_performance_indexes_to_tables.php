@@ -29,12 +29,6 @@ return new class extends Migration
                 $table->index(['portfolio_user_id', 'sort_order'], 'experiences_portfolio_sort_idx');
             });
         }
-
-        if (Schema::hasTable('users')) {
-            Schema::table('users', function (Blueprint $table) {
-                $table->index('role', 'users_role_idx');
-            });
-        }
     }
 
     /**
@@ -58,12 +52,6 @@ return new class extends Migration
         if (Schema::hasTable('experiences')) {
             Schema::table('experiences', function (Blueprint $table) {
                 $table->dropIndex('experiences_portfolio_sort_idx');
-            });
-        }
-
-        if (Schema::hasTable('users')) {
-            Schema::table('users', function (Blueprint $table) {
-                $table->dropIndex('users_role_idx');
             });
         }
     }

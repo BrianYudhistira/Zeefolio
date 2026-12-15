@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
+use App\Exceptions\AccountSuspendedException;
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\UploadedFile;
@@ -13,6 +16,13 @@ use Illuminate\Support\Str;
 
 class AuthService
 {
+    public function __construct(
+        protected LogService $logService,
+        protected ImageOptimizationService $imageOptimizationService,
+        protected RolePermissionService $rolePermissionService,
+        protected PortfolioService $portfolioService,
+    ) {}
+
     /**
      * Authenticate user for web session.
      *
@@ -33,15 +43,36 @@ class AuthService
 
         if ($user->status === 'banned') {
             Auth::guard('web')->logout();
-            throw new AuthenticationException('Your account has been suspended.');
+            throw new AccountSuspendedException();
         }
 
         $ipAddress = request()->ip();
         $user->forceFill([
             'last_login_at' => now(),
             'ip_address' => $ipAddress,
-            'location' => app(LogService::class)->resolveClientLocation($ipAddress),
+            'location' => $this->logService->resolveClientLocation($ipAddress),
         ])->save();
+
+        return $user;
+    }
+
+    /**
+     * Authenticate user credentials for Sanctum bearer token issuance.
+     *
+     * @throws AuthenticationException
+     */
+    public function authenticateForApi(string $email, string $password): User
+    {
+        $normalizedEmail = Str::lower(trim($email));
+        $user = User::where('email', $normalizedEmail)->first();
+
+        if (! $user || ! Hash::check($password, $user->password)) {
+            throw new AuthenticationException('Invalid email or password.');
+        }
+
+        if ($user->status === 'banned') {
+            throw new AccountSuspendedException();
+        }
 
         return $user;
     }
@@ -66,7 +97,14 @@ class AuthService
             }
 
             if ($photo instanceof UploadedFile) {
-                $photoPath = $photo->store('users/photos', 'public');
+                $photoPath = $this->imageOptimizationService->storeOptimizedWebp(
+                    $photo,
+                    'users/photos',
+                    512,
+                    512,
+                    82,
+                    'public'
+                );
                 if (! $photoPath) {
                     throw new \RuntimeException('Failed to store uploaded profile photo.');
                 }
@@ -78,19 +116,18 @@ class AuthService
                 'username' => $username,
                 'email' => Str::lower(trim((string) $data['email'])),
                 'photo_path' => $photoPath,
-                'role' => User::ROLE_MEMBER,
                 'status' => 'active',
                 'last_login_at' => now(),
                 'ip_address' => $ipAddress,
-                'location' => app(LogService::class)->resolveClientLocation($ipAddress),
+                'location' => $this->logService->resolveClientLocation($ipAddress),
                 'password' => Hash::make($data['password']),
             ]);
 
-            app(RolePermissionService::class)->ensureBootstrapped();
-            $user->syncUserRole(User::ROLE_MEMBER);
+            $this->rolePermissionService->ensureBootstrapped();
+            $user->syncRoles([RolePermissionService::defaultRole()]);
 
             // SEC-11: Initialize default portfolio during registration instead of mutating state on GET requests
-            app(PortfolioService::class)->createDefaultPortfolio($user);
+            $this->portfolioService->createDefaultPortfolio($user);
 
             DB::commit();
         } catch (\Throwable $e) {

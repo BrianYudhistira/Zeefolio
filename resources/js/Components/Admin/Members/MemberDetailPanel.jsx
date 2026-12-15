@@ -30,7 +30,7 @@ export default function MemberDetailPanel({
                 className={`lg:col-span-7 scroll-mt-20 ${visibleOnMobile ? "block" : "hidden lg:block"}`}
             >
                 <div className="admin-card rounded-xl border p-8 sm:p-12 text-center">
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-[var(--text-muted)]">
                         Select an account above to manage their role, status, and portfolio.
                     </p>
                 </div>
@@ -76,24 +76,24 @@ export default function MemberDetailPanel({
         >
             <div className="admin-card rounded-xl border overflow-hidden">
                 {/* Account Header */}
-                <div className="p-4 sm:p-5 border-b border-zinc-800 space-y-3 sm:space-y-4">
+                <div className="p-4 sm:p-5 border-b border-[var(--border)] space-y-3 sm:space-y-4">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                             {selectedMember.photo_url ? (
                                 <img
                                     src={selectedMember.photo_url}
                                     alt={selectedMember.name}
-                                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-zinc-700 shrink-0"
+                                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-[var(--border-strong)] shrink-0"
                                 />
                             ) : (
-                                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400 shrink-0">
+                                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-muted)] shrink-0">
                                     <HiOutlineUserCircle className="w-6 h-6 sm:w-7 sm:h-7" />
                                 </div>
                             )}
 
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                    <h3 className="text-sm sm:text-base font-semibold text-zinc-100 truncate">
+                                    <h3 className="text-sm sm:text-base font-semibold text-[var(--text)] truncate">
                                         {selectedMember.name}
                                     </h3>
                                     <span
@@ -107,8 +107,8 @@ export default function MemberDetailPanel({
                                         {statusCfg.label}
                                     </span>
                                 </div>
-                                <p className="text-[11px] sm:text-xs text-zinc-500 mt-0.5 truncate">
-                                    @{selectedMember.username} •{" "}
+                                <p className="text-[11px] sm:text-xs text-[var(--text-muted)] mt-0.5 truncate">
+                                    @{selectedMember.username} â€¢{" "}
                                     {selectedMember.email}
                                 </p>
                             </div>
@@ -143,7 +143,7 @@ export default function MemberDetailPanel({
                     <div
                         role="tablist"
                         aria-label="Member details sections"
-                        className="inline-flex min-w-full items-center gap-3 sm:gap-4 px-3.5 sm:px-5 border-b border-zinc-800"
+                        className="inline-flex min-w-full items-center gap-3 sm:gap-4 px-3.5 sm:px-5 border-b border-[var(--border)]"
                     >
                         {tabs.map((tab) => {
                             const Icon = tab.icon;
@@ -159,8 +159,8 @@ export default function MemberDetailPanel({
                                     onClick={() => onTabChange(tab.id)}
                                     className={`py-2.5 sm:py-3 -mb-px inline-flex items-center gap-1.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)] ${
                                         active
-                                            ? "border-[var(--orange)] text-zinc-100"
-                                            : "border-transparent text-zinc-500 hover:text-zinc-300"
+                                            ? "border-[var(--orange)] text-[var(--text)]"
+                                            : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]"
                                     }`}
                                 >
                                     <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

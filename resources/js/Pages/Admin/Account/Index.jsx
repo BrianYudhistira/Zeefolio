@@ -1,23 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Head, router, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import ProfileInfoForm from "@/Components/Admin/Account/ProfileInfoForm";
 import UpdatePasswordForm from "@/Components/Admin/Account/UpdatePasswordForm";
 import DeleteAccountSection from "@/Components/Admin/Account/DeleteAccountSection";
+import { useObjectUrlPreview } from "@/Hooks/useObjectUrlPreview";
 
 export default function AccountIndex({ account = {} }) {
-    const [photoPreview, setPhotoPreview] = useState(account?.photo_url || null);
+    const {
+        preview: photoPreview,
+        selectFile: selectPhotoPreview,
+        clearPreview: clearPhotoPreview,
+    } = useObjectUrlPreview(account?.photo_url || null);
     const [sendingVerification, setSendingVerification] = useState(false);
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-    const photoBlobRef = useRef(null);
-
-    useEffect(() => {
-        return () => {
-            if (photoBlobRef.current) {
-                URL.revokeObjectURL(photoBlobRef.current);
-            }
-        };
-    }, []);
 
     const profileForm = useForm({
         name: account?.name || "",
@@ -39,33 +35,23 @@ export default function AccountIndex({ account = {} }) {
 
     const handlePhotoChange = (e) => {
         const file = e.target.files?.[0] || null;
-        if (photoBlobRef.current) {
-            URL.revokeObjectURL(photoBlobRef.current);
-            photoBlobRef.current = null;
-        }
         if (!file) return;
 
-        const blobUrl = URL.createObjectURL(file);
-        photoBlobRef.current = blobUrl;
+        selectPhotoPreview(file);
         profileForm.setData((prev) => ({
             ...prev,
             photo: file,
             remove_photo: false,
         }));
-        setPhotoPreview(blobUrl);
     };
 
     const handleRemovePhoto = () => {
-        if (photoBlobRef.current) {
-            URL.revokeObjectURL(photoBlobRef.current);
-            photoBlobRef.current = null;
-        }
+        clearPhotoPreview();
         profileForm.setData((prev) => ({
             ...prev,
             photo: null,
             remove_photo: true,
         }));
-        setPhotoPreview(null);
     };
 
     const handleProfileSubmit = (e) => {

@@ -3,21 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\PreventIndexing;
 
-/*
-|--------------------------------------------------------------------------
-| Root Route -> Admin Authentication / Dashboard
-|--------------------------------------------------------------------------
-*/
+// Web Routes
 Route::get('/', fn () => auth()->check()
     ? redirect()->route('admin.dashboard')
     : redirect()->route('admin.login')
 )->name('root');
 
-/*
-|--------------------------------------------------------------------------
-| Admin Panel & Dashboard Routes (/admin/*)
-|--------------------------------------------------------------------------
-*/
+
+// Dashboard Routes
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(PreventIndexing::class)
@@ -31,9 +24,5 @@ Route::prefix('admin')
         });
     });
 
-/*
-|--------------------------------------------------------------------------
-| Public Portfolio & Verification Routes (/{slug}/*)
-|--------------------------------------------------------------------------
-*/
+// Public Portfolio Routes
 require __DIR__.'/web/portfolio.php';

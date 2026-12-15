@@ -22,10 +22,10 @@ export default function HeroContentForm({
         <>
             <div className="order-3 lg:order-none lg:col-start-1 lg:col-span-8 lg:row-start-1 lg:row-span-3 admin-card rounded-xl border p-4 sm:p-6 space-y-4 sm:space-y-5">
                 <div>
-                    <h2 className="text-sm font-semibold text-zinc-100">
+                    <h2 className="text-sm font-semibold text-[var(--text)]">
                         Hero Introduction
                     </h2>
-                    <p className="hidden sm:block text-xs text-zinc-400 mt-0.5">
+                    <p className="hidden sm:block text-xs text-[var(--text-muted)] mt-0.5">
                         Configure the primary headline, dynamic roles, and bio shown on your portfolio landing section.
                     </p>
                 </div>
@@ -34,7 +34,7 @@ export default function HeroContentForm({
                     <div className="space-y-1.5">
                         <label
                             htmlFor="hero-greeting"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Greeting Text
                         </label>
@@ -58,7 +58,7 @@ export default function HeroContentForm({
                     <div className="space-y-1.5">
                         <label
                             htmlFor="hero-display-name"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Display Name
                         </label>
@@ -82,7 +82,7 @@ export default function HeroContentForm({
                 <div className="space-y-1.5">
                     <label
                         htmlFor="portfolio-slug"
-                        className="block text-xs font-medium text-zinc-300"
+                        className="block text-xs font-medium text-[var(--text)]"
                     >
                         Portfolio Link
                     </label>
@@ -120,7 +120,7 @@ export default function HeroContentForm({
                 <div className="space-y-2">
                     <label
                         htmlFor="hero-passion-input"
-                        className="block text-xs font-medium text-zinc-300"
+                        className="block text-xs font-medium text-[var(--text)]"
                     >
                         <span className="sm:hidden">Roles / Specialties</span>
                         <span className="hidden sm:inline">
@@ -154,7 +154,7 @@ export default function HeroContentForm({
                             {data.passions.map((passion) => (
                                 <span
                                     key={passion}
-                                    className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-md bg-zinc-800 border border-zinc-700 text-xs text-zinc-200"
+                                    className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-md bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-xs text-[var(--text)]"
                                 >
                                     <span className="truncate max-w-[180px] sm:max-w-none">
                                         {passion}
@@ -163,7 +163,7 @@ export default function HeroContentForm({
                                         type="button"
                                         onClick={() => onRemovePassion(passion)}
                                         aria-label={`Remove ${passion}`}
-                                        className="p-1 rounded text-zinc-400 hover:text-white hover:bg-zinc-700/60 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
+                                        className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[color-mix(in_srgb,var(--surface-elevated)_85%,var(--text)_8%)] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange)]"
                                     >
                                         <HiXMark className="w-3.5 h-3.5" />
                                     </button>
@@ -181,7 +181,7 @@ export default function HeroContentForm({
                     <div className="flex items-center justify-between gap-2">
                         <label
                             htmlFor="hero-description"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             About / Bio Description
                         </label>
@@ -207,7 +207,7 @@ export default function HeroContentForm({
                         aria-invalid={Boolean(errors.description)}
                         className="admin-input w-full text-sm px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg border outline-none transition-colors resize-y"
                     />
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-[var(--text-muted)]">
                         Minimum 50 characters required so search engines index your portfolio instead of treating it as thin content.
                     </p>
                     {errors.description && (
@@ -221,10 +221,10 @@ export default function HeroContentForm({
             {/* Social Media Links */}
             <div className="order-5 lg:order-none lg:col-start-1 lg:col-span-8 lg:row-start-4 lg:row-span-2 admin-card rounded-xl border p-4 sm:p-6 space-y-3.5 sm:space-y-4">
                 <div>
-                    <h2 className="text-sm font-semibold text-zinc-100">
+                    <h2 className="text-sm font-semibold text-[var(--text)]">
                         Social Media Links
                     </h2>
-                    <p className="hidden sm:block text-xs text-zinc-400 mt-0.5">
+                    <p className="hidden sm:block text-xs text-[var(--text-muted)] mt-0.5">
                         Links displayed on your hero and contact sections.
                     </p>
                 </div>
@@ -239,7 +239,7 @@ export default function HeroContentForm({
                                 <div key={platform} className="space-y-1">
                                     <label
                                         htmlFor={inputId}
-                                        className="block text-xs font-medium text-zinc-300 capitalize"
+                                        className="block text-xs font-medium text-[var(--text)] capitalize"
                                     >
                                         {platform}
                                     </label>

@@ -94,10 +94,10 @@ export default function SkillCategoryDisplayCard({
                         <HiOutlineSquares2X2 className="w-4 h-4 text-[var(--orange-text)]" />
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-sm font-semibold text-zinc-100 truncate">
+                        <h2 className="text-sm font-semibold text-[var(--text)] truncate">
                             Categories Shown on Profile
                         </h2>
-                        <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                        <p className="text-[11px] sm:text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                             Pick 1 to 4 categories to highlight on your public page (tap in order).
                         </p>
                     </div>
@@ -108,7 +108,7 @@ export default function SkillCategoryDisplayCard({
                         className={`h-8 px-2.5 rounded-lg border inline-flex items-center gap-1.5 text-[11px] tabular-nums ${
                             selectedIds.length === 0
                                 ? "bg-red-500/10 border-red-500/25 text-red-300"
-                                : "bg-zinc-950 border-zinc-800 text-zinc-400"
+                                : "bg-[var(--bg)] border-[var(--border)] text-[var(--text-muted)]"
                         }`}
                     >
                         <span
@@ -122,7 +122,7 @@ export default function SkillCategoryDisplayCard({
                             className={`font-mono font-semibold ${
                                 selectedIds.length === 0
                                     ? "text-red-300"
-                                    : "text-zinc-100"
+                                    : "text-[var(--text)]"
                             }`}
                         >
                             {selectedIds.length}/4
@@ -157,7 +157,7 @@ export default function SkillCategoryDisplayCard({
 
             {/* Category Chips: 2-column grid on mobile, flex-wrap on desktop */}
             {categories.length === 0 ? (
-                <p className="text-xs text-zinc-500 py-2">
+                <p className="text-xs text-[var(--text-muted)] py-2">
                     No skill categories available yet.
                 </p>
             ) : (

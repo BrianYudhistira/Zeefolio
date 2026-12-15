@@ -51,7 +51,7 @@ export default function ExperienceFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="exp-company"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Organization / Company
                             </label>
@@ -77,7 +77,7 @@ export default function ExperienceFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="exp-position"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Role / Title
                             </label>
@@ -105,7 +105,7 @@ export default function ExperienceFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="exp-start-date"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Start Date
                             </label>
@@ -130,10 +130,10 @@ export default function ExperienceFormModal({
                         <div className="space-y-1.5">
                             <label
                                 htmlFor="exp-end-date"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 End Date{" "}
-                                <span className="text-zinc-500 font-normal">
+                                <span className="text-[var(--text-muted)] font-normal">
                                     (Optional)
                                 </span>
                             </label>
@@ -161,7 +161,7 @@ export default function ExperienceFormModal({
                         <div className="flex items-center justify-between gap-2">
                             <label
                                 htmlFor="exp-skill-search"
-                                className="block text-xs font-medium text-zinc-300"
+                                className="block text-xs font-medium text-[var(--text)]"
                             >
                                 Skills ({data.skill_ids.length} selected)
                             </label>
@@ -177,8 +177,8 @@ export default function ExperienceFormModal({
                         </div>
 
                         {skills.length === 0 ? (
-                            <div className="p-4 rounded-lg bg-zinc-950 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <p className="text-xs text-zinc-400">
+                            <div className="p-4 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <p className="text-xs text-[var(--text-muted)]">
                                     You haven&apos;t added any skills yet. Add skills to your profile to link them here.
                                 </p>
                                 <Link
@@ -190,10 +190,10 @@ export default function ExperienceFormModal({
                                 </Link>
                             </div>
                         ) : (
-                            <div className="rounded-lg bg-zinc-950 border border-zinc-800 overflow-hidden">
-                                <div className="relative border-b border-zinc-800/80">
+                            <div className="rounded-lg bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
+                                <div className="relative border-b border-[var(--border)]">
                                     <HiMagnifyingGlass
-                                        className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                        className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                                         aria-hidden="true"
                                     />
                                     <input
@@ -205,12 +205,12 @@ export default function ExperienceFormModal({
                                         }
                                         placeholder="Search your skills..."
                                         aria-label="Search your skills"
-                                        className="w-full text-xs pl-8 pr-3 py-2.5 bg-transparent text-zinc-200 placeholder-zinc-600 outline-none"
+                                        className="w-full text-xs pl-8 pr-3 py-2.5 bg-transparent text-[var(--text)] placeholder:text-[var(--text-muted)]/70 outline-none"
                                     />
                                 </div>
                                 <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-2.5">
                                     {filteredSkills.length === 0 ? (
-                                        <p className="w-full py-1 px-1 text-xs text-zinc-500">
+                                        <p className="w-full py-1 px-1 text-xs text-[var(--text-muted)]">
                                             No matching skill found in your list. Use{" "}
                                             <span className="text-emerald-400 font-medium">
                                                 + Add Skill
@@ -267,7 +267,7 @@ export default function ExperienceFormModal({
                     <div className="space-y-1.5">
                         <label
                             htmlFor="exp-description"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Description
                         </label>
@@ -291,7 +291,7 @@ export default function ExperienceFormModal({
                     </div>
                 </div>
 
-                <div className="px-4 sm:px-5 py-3.5 border-t border-zinc-800 bg-zinc-950/60 flex items-center justify-end gap-2 shrink-0">
+                <div className="px-4 sm:px-5 py-3.5 border-t border-[var(--border)] bg-[var(--bg)] flex items-center justify-end gap-2 shrink-0">
                     <button
                         type="button"
                         disabled={processing}

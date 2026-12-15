@@ -23,7 +23,7 @@ export default function DeleteAccountSection({
                         <h2 className="text-sm font-semibold text-red-200">
                             Delete Account
                         </h2>
-                        <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                             Permanently delete your account, profile photo, and all associated portfolio data. This action cannot be undone.
                         </p>
                     </div>
@@ -52,14 +52,14 @@ export default function DeleteAccountSection({
                     onSubmit={onSubmit}
                     className="p-4 sm:p-5 space-y-4 overflow-y-auto"
                 >
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                         Once your account is deleted, all of your portfolio projects, skills, experiences, and profile data will be permanently removed. Please enter your current password to confirm.
                     </p>
 
                     <div className="space-y-1.5">
                         <label
                             htmlFor="delete-account-password"
-                            className="block text-xs font-medium text-zinc-300"
+                            className="block text-xs font-medium text-[var(--text)]"
                         >
                             Current Password
                         </label>

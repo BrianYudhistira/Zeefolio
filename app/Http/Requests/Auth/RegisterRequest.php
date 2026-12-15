@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests\Auth;
 
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -20,7 +22,7 @@ class RegisterRequest extends FormRequest
         }
 
         if ($this->filled('username')) {
-            $updates['username'] = trim((string) $this->input('username'));
+            $updates['username'] = Str::lower(trim((string) $this->input('username')));
         }
 
         if ($updates !== []) {
@@ -53,7 +55,9 @@ class RegisterRequest extends FormRequest
     }
 
     /**
-     * Get custom error messages
+     * Get custom error messages.
+     *
+     * @return array<string, string>
      */
     public function messages(): array
     {

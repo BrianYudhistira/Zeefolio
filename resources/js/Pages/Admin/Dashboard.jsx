@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
-import ViewsChart from "@/Components/ViewsChart";
+import ViewsChart from "@/Components/Admin/Dashboard/ViewsChart";
 import DashboardStatsGrid from "@/Components/Admin/Dashboard/DashboardStatsGrid";
 import RecentProjectsCard from "@/Components/Admin/Dashboard/RecentProjectsCard";
 import ProfileSummaryCard from "@/Components/Admin/Dashboard/ProfileSummaryCard";

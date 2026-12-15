@@ -65,9 +65,7 @@ test('email verification status is unchanged when the email address is unchanged
 });
 
 test('user can delete their account', function () {
-    $user = User::factory()->create([
-        'role' => User::ROLE_MEMBER,
-    ]);
+    $user = User::factory()->create();
 
     $response = $this
         ->actingAs($user)

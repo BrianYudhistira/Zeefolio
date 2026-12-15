@@ -1,3 +1,5 @@
+import { ADMIN_EVENTS } from "@/Utils/adminEvents";
+
 /**
  * Dispatch a toast notification to AdminLayout.
  *
@@ -10,7 +12,7 @@ export function notifyAdmin({ type = "success", title, message }) {
     if (typeof window === "undefined") return;
 
     window.dispatchEvent(
-        new CustomEvent("admin:notify", {
+        new CustomEvent(ADMIN_EVENTS.NOTIFY, {
             detail: {
                 type,
                 title,

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin\Concerns;
 
 use App\Models\PortfolioUser;
@@ -15,13 +17,24 @@ trait ResolvesAdminPortfolio
         return $user->portfolioUser()->first() ?? $portfolioService->createDefaultPortfolio($user);
     }
 
-    protected function clearPortfolioCache(Request $request): void
+    protected function clearPortfolioCache(Request $request, ?PortfolioService $portfolioService = null): void
     {
         $userId = $request->user()?->id;
-        if ($userId) {
-            app(PortfolioService::class)->forgetUserPortfolioCache((int) $userId);
+        $service = $portfolioService ?? (property_exists($this, 'portfolioService') ? $this->portfolioService : null);
+
+        if ($userId && $service instanceof PortfolioService) {
+            $service->forgetUserPortfolioCache((int) $userId);
         }
     }
+
+    protected function invalidateGlobalCatalog(Request $request, ?PortfolioService $portfolioService = null): void
+    {
+        $service = $portfolioService ?? (property_exists($this, 'portfolioService') ? $this->portfolioService : null);
+
+        if ($service instanceof PortfolioService) {
+            $service->bumpCatalogVersion();
+        }
+
+        $this->clearPortfolioCache($request, $service);
+    }
 }
-
-

@@ -8,7 +8,7 @@ export default function SearchInput({
 }) {
     return (
         <div className={`relative ${className}`}>
-            <HiOutlineMagnifyingGlass className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <HiOutlineMagnifyingGlass className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
                 type="text"
                 value={value}
@@ -20,7 +20,7 @@ export default function SearchInput({
                 <button
                     type="button"
                     onClick={() => onChange("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
                     aria-label="Clear search"
                 >
                     <HiXMark className="w-3.5 h-3.5" />

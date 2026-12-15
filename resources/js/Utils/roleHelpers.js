@@ -13,7 +13,7 @@ export const ROLE_CONFIG = {
     },
     member: {
         label: "Member",
-        badgeClass: "bg-zinc-800 border-zinc-700 text-zinc-300",
+        badgeClass: "bg-[var(--surface-elevated)] border-[var(--border-strong)] text-[var(--text)]",
         description:
             "Manage their own portfolio, projects, skills, experiences, and contacts.",
     },

@@ -191,6 +191,12 @@ return [
      */
     // 'wildcard_permission' => Spatie\Permission\WildcardPermission::class,
 
+    /*
+     * Application RBAC role defaults (configurable via .env instead of hardcoding in User model).
+     */
+    'superadmin_role' => env('RBAC_SUPERADMIN_ROLE', 'superadmin'),
+    'default_role' => env('RBAC_DEFAULT_ROLE', 'member'),
+
     /* Cache-specific settings */
 
     'cache' => [

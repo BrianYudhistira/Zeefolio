@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -7,19 +9,24 @@ use App\Models\UserNotification;
 use App\Services\LogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class NotificationController extends Controller
 {
+    public function __construct(
+        protected LogService $logService,
+    ) {}
+
     /**
      * Display all user notifications (including those dismissed from the header popup).
      */
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $filter = trim((string) $request->query('filter', 'all'));
-        $logService = app(LogService::class);
+        $rawFilter = trim((string) $request->query('filter', 'all'));
+        $filter = in_array($rawFilter, ['all', 'unread', 'read'], true) ? $rawFilter : 'all';
 
         $query = UserNotification::with('actor:id,name,username')
             ->where('user_id', $user->id)
@@ -32,7 +39,7 @@ class NotificationController extends Controller
         }
 
         $notifications = $query->paginate(20)->withQueryString()->through(
-            fn (UserNotification $n) => $n->toPayload($logService)
+            fn (UserNotification $n) => $n->toPayload($this->logService)
         );
 
         $rawStats = UserNotification::query()
@@ -53,20 +60,16 @@ class NotificationController extends Controller
         return Inertia::render('Admin/Notifications/Index', [
             'notificationsList' => $notifications,
             'stats' => $stats,
-            'filter' => in_array($filter, ['all', 'unread', 'read'], true) ? $filter : 'all',
+            'filter' => $filter,
         ]);
     }
 
     /**
      * Mark a single notification as read.
      */
-    public function markAsRead(Request $request, UserNotification $notification): RedirectResponse
+    public function markAsRead(UserNotification $notification): RedirectResponse
     {
-        $user = $request->user();
-
-        if ((int) $notification->user_id !== (int) $user->id) {
-            abort(403);
-        }
+        Gate::authorize('manage', $notification);
 
         if (! $notification->read_at) {
             $notification->update([
@@ -82,10 +85,8 @@ class NotificationController extends Controller
      */
     public function markAllAsRead(Request $request): RedirectResponse
     {
-        $user = $request->user();
-
         UserNotification::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $request->user()->id)
             ->whereNull('read_at')
             ->update([
                 'read_at' => now(),
@@ -97,13 +98,9 @@ class NotificationController extends Controller
     /**
      * Hide a single notification from the header popup without deleting it from the database.
      */
-    public function dismissFromPopup(Request $request, UserNotification $notification): RedirectResponse
+    public function dismissFromPopup(UserNotification $notification): RedirectResponse
     {
-        $user = $request->user();
-
-        if ((int) $notification->user_id !== (int) $user->id) {
-            abort(403);
-        }
+        Gate::authorize('manage', $notification);
 
         $notification->update([
             'is_popup_hidden' => true,
@@ -117,10 +114,8 @@ class NotificationController extends Controller
      */
     public function dismissAllFromPopup(Request $request): RedirectResponse
     {
-        $user = $request->user();
-
         UserNotification::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $request->user()->id)
             ->where('is_popup_hidden', false)
             ->update([
                 'is_popup_hidden' => true,
@@ -132,13 +127,9 @@ class NotificationController extends Controller
     /**
      * Soft-delete a single notification from the Notifications page.
      */
-    public function destroy(Request $request, UserNotification $notification): RedirectResponse
+    public function destroy(UserNotification $notification): RedirectResponse
     {
-        $user = $request->user();
-
-        if ((int) $notification->user_id !== (int) $user->id) {
-            abort(403);
-        }
+        Gate::authorize('manage', $notification);
 
         $notification->delete();
 
@@ -150,10 +141,8 @@ class NotificationController extends Controller
      */
     public function clearAll(Request $request): RedirectResponse
     {
-        $user = $request->user();
-
         UserNotification::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $request->user()->id)
             ->delete();
 
         return redirect()->back()->with('success', 'All notifications deleted.');

@@ -1,12 +1,15 @@
-import { useState } from "react";
-import { Head, router, useForm } from "@inertiajs/react";
+import { useMemo, useState } from "react";
+import { Head, useForm } from "@inertiajs/react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import MobileFab from "@/Components/Admin/MobileFab";
 import ConfirmDeleteModal from "@/Components/UI/ConfirmDeleteModal";
+import PillTabs from "@/Components/UI/PillTabs";
 import SkillCategoriesCard from "@/Components/Admin/Settings/SkillCategoriesCard";
 import ProjectCategoriesCard from "@/Components/Admin/Settings/ProjectCategoriesCard";
 import GlobalSkillsList from "@/Components/Admin/Settings/GlobalSkillsList";
 import GlobalSkillModal from "@/Components/Admin/Settings/GlobalSkillModal";
+import { useConfirmDelete } from "@/Hooks/useConfirmDelete";
+import { scrollToElementOnMobile } from "@/Utils/scrollHelpers";
 
 export default function AdminSettingsIndex({
     globalSkills = [],
@@ -16,15 +19,19 @@ export default function AdminSettingsIndex({
     const [search, setSearch] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("all");
     const [mobileSection, setMobileSection] = useState("skills");
-    const [activeGroupFocus, setActiveGroupFocus] = useState("skill");
 
     // Global Skill Modal State
     const [skillModalOpen, setSkillModalOpen] = useState(false);
     const [editingSkill, setEditingSkill] = useState(null);
 
     // Delete Confirmation Modal State
-    const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'skill' | 'category' | 'project_category', item }
-    const [deleting, setDeleting] = useState(false);
+    const {
+        target: deleteTarget,
+        deleting,
+        requestDelete: setDeleteTarget,
+        cancelDelete: cancelDeleteTarget,
+        confirmDelete: runDeleteTarget,
+    } = useConfirmDelete(); // { type: 'skill' | 'category' | 'project_category', item }
 
     const skillForm = useForm({
         name: "",
@@ -32,20 +39,22 @@ export default function AdminSettingsIndex({
         category_id: "",
     });
 
-    const filteredSkills = globalSkills.filter((skill) => {
-        if (
-            selectedCategory !== "all" &&
-            String(skill.category_id) !== String(selectedCategory)
-        ) {
-            return false;
-        }
+    const filteredSkills = useMemo(() => {
         const q = search.toLowerCase();
-        return (
-            skill.name?.toLowerCase().includes(q) ||
-            skill.icon?.toLowerCase().includes(q) ||
-            skill.category?.name?.toLowerCase().includes(q)
-        );
-    });
+        return globalSkills.filter((skill) => {
+            if (
+                selectedCategory !== "all" &&
+                String(skill.category_id) !== String(selectedCategory)
+            ) {
+                return false;
+            }
+            return (
+                skill.name?.toLowerCase().includes(q) ||
+                skill.icon?.toLowerCase().includes(q) ||
+                skill.category?.name?.toLowerCase().includes(q)
+            );
+        });
+    }, [globalSkills, selectedCategory, search]);
 
     const openCreateSkill = () => {
         setEditingSkill(null);
@@ -97,7 +106,6 @@ export default function AdminSettingsIndex({
 
     const confirmDelete = () => {
         if (!deleteTarget) return;
-        setDeleting(true);
 
         const isCategory = deleteTarget.type === "category";
         const isProjectCategory = deleteTarget.type === "project_category";
@@ -108,8 +116,7 @@ export default function AdminSettingsIndex({
               ? route("admin.settings.project-categories.destroy", deletedId)
               : route("admin.settings.skills.destroy", deletedId);
 
-        router.delete(routeName, {
-            preserveScroll: true,
+        runDeleteTarget(routeName, {
             onSuccess: () => {
                 if (
                     isCategory &&
@@ -117,9 +124,7 @@ export default function AdminSettingsIndex({
                 ) {
                     setSelectedCategory("all");
                 }
-                setDeleteTarget(null);
             },
-            onFinish: () => setDeleting(false),
         });
     };
 
@@ -130,30 +135,13 @@ export default function AdminSettingsIndex({
               ? "Delete Project Category"
               : "Delete Default Skill";
 
-    const scrollToSection = (elementId) => {
-        requestAnimationFrame(() => {
-            document.getElementById(elementId)?.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-            });
-        });
-    };
-
     const handleSelectSkillCategory = (categoryId) => {
         setSelectedCategory(categoryId);
         if (typeof window !== "undefined" && window.innerWidth < 1024) {
             setMobileSection("skills");
-            scrollToSection("settings-skills-list");
+            scrollToElementOnMobile("settings-skills-list", "nearest");
         }
     };
-
-    const isSkillsCardActive =
-        mobileSection === "skills" && selectedCategory === "all";
-    const isSkillGroupsActive =
-        (mobileSection === "categories" && activeGroupFocus === "skill") ||
-        selectedCategory !== "all";
-    const isProjectGroupsActive =
-        mobileSection === "categories" && activeGroupFocus === "project";
 
     return (
         <>
@@ -168,116 +156,64 @@ export default function AdminSettingsIndex({
                 <div className="admin-card rounded-xl border p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-800 border border-zinc-700 text-zinc-300">
+                            <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[var(--text)]">
                                 Shared Defaults
                             </span>
-                            <h2 className="text-xs sm:text-sm font-semibold text-zinc-100 truncate">
+                            <h2 className="text-xs sm:text-sm font-semibold text-[var(--text)] truncate">
                                 Default Skills & Categories
                             </h2>
                         </div>
-                        <p className="hidden sm:block text-xs text-zinc-400 mt-1">
+                        <p className="hidden sm:block text-xs text-[var(--text-muted)] mt-1">
                             Configure the default skills and skill categories available to all members across the platform.
                         </p>
                     </div>
 
                     <div className="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-3 shrink-0">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setSelectedCategory("all");
-                                setMobileSection("skills");
-                                scrollToSection("settings-skills-list");
-                            }}
-                            data-active={isSkillsCardActive ? "true" : "false"}
-                            aria-pressed={isSkillsCardActive}
-                            title="Show all default skills"
-                            style={{ "--accent": "var(--orange)" }}
-                            className="admin-well admin-well-btn px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center cursor-pointer active:scale-[0.98]"
-                        >
-                            <p className="text-[10px] sm:text-[11px] text-zinc-500">
+                        <div className="admin-well px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center">
+                            <p className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">
                                 Skills
                             </p>
-                            <p className="text-xs sm:text-sm font-semibold text-zinc-100 tabular-nums">
+                            <p className="text-xs sm:text-sm font-semibold text-[var(--text)] tabular-nums">
                                 {globalSkills.length}
                             </p>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setActiveGroupFocus("skill");
-                                setMobileSection("categories");
-                                scrollToSection("settings-skill-categories");
-                            }}
-                            data-active={isSkillGroupsActive ? "true" : "false"}
-                            aria-pressed={isSkillGroupsActive}
-                            title="Jump to skill categories"
-                            style={{ "--accent": "var(--indigo)" }}
-                            className="admin-well admin-well-btn px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center cursor-pointer active:scale-[0.98]"
-                        >
-                            <p className="text-[10px] sm:text-[11px] text-zinc-500">
+                        </div>
+                        <div className="admin-well px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center">
+                            <p className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">
                                 Skill Groups
                             </p>
-                            <p className="text-xs sm:text-sm font-semibold text-zinc-100 tabular-nums">
+                            <p className="text-xs sm:text-sm font-semibold text-[var(--text)] tabular-nums">
                                 {categories.length}
                             </p>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setActiveGroupFocus("project");
-                                setMobileSection("categories");
-                                scrollToSection("settings-project-categories");
-                            }}
-                            data-active={isProjectGroupsActive ? "true" : "false"}
-                            aria-pressed={isProjectGroupsActive}
-                            title="Jump to project categories"
-                            style={{ "--accent": "var(--emerald)" }}
-                            className="admin-well admin-well-btn px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center cursor-pointer active:scale-[0.98]"
-                        >
-                            <p className="text-[10px] sm:text-[11px] text-zinc-500">
+                        </div>
+                        <div className="admin-well px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border text-center">
+                            <p className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">
                                 Project Groups
                             </p>
-                            <p className="text-xs sm:text-sm font-semibold text-zinc-100 tabular-nums">
+                            <p className="text-xs sm:text-sm font-semibold text-[var(--text)] tabular-nums">
                                 {projectCategories.length}
                             </p>
-                        </button>
+                        </div>
                     </div>
                 </div>
 
                 {/* Mobile Section Switcher (< lg) */}
-                <div
-                    role="tablist"
-                    aria-label="Settings views"
-                    className="lg:hidden admin-pill-track grid grid-cols-2 gap-1 p-1 rounded-xl border"
-                >
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={mobileSection === "skills"}
-                        onClick={() => setMobileSection("skills")}
-                        className={`py-2.5 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                            mobileSection === "skills"
-                                ? "admin-pill-active"
-                                : "admin-pill-inactive"
-                        }`}
-                    >
-                        Default Skills ({globalSkills.length})
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={mobileSection === "categories"}
-                        onClick={() => setMobileSection("categories")}
-                        className={`py-2.5 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                            mobileSection === "categories"
-                                ? "admin-pill-active"
-                                : "admin-pill-inactive"
-                        }`}
-                    >
-                        Categories (
-                        {categories.length + projectCategories.length})
-                    </button>
-                </div>
+                <PillTabs
+                    ariaLabel="Settings views"
+                    value={mobileSection}
+                    onChange={setMobileSection}
+                    className="lg:hidden grid grid-cols-2 w-full"
+                    buttonClassName="py-2.5 px-3"
+                    tabs={[
+                        {
+                            value: "skills",
+                            label: `Default Skills (${globalSkills.length})`,
+                        },
+                        {
+                            value: "categories",
+                            label: `Categories (${categories.length + projectCategories.length})`,
+                        },
+                    ]}
+                />
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
                     {/* Left Column: Global Skill & Project Categories */}
@@ -369,7 +305,7 @@ export default function AdminSettingsIndex({
                 title={deleteModalTitle}
                 itemName={deleteTarget?.item?.name}
                 processing={deleting}
-                onClose={() => setDeleteTarget(null)}
+                onClose={cancelDeleteTarget}
                 onConfirm={confirmDelete}
             />
         </>

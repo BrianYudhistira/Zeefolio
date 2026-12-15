@@ -1,4 +1,6 @@
 import { HiOutlineLockClosed } from "react-icons/hi2";
+import FormField from "@/Components/UI/FormField";
+import PasswordInput from "@/Components/UI/PasswordInput";
 
 export default function UpdatePasswordForm({ passwordForm, onSubmit }) {
     return (
@@ -9,28 +11,28 @@ export default function UpdatePasswordForm({ passwordForm, onSubmit }) {
             <div className="flex items-center gap-2">
                 <HiOutlineLockClosed className="w-4 h-4 text-[var(--amber)]" />
                 <div>
-                    <h2 className="text-sm font-semibold text-zinc-100">
+                    <h2 className="text-sm font-semibold text-[var(--text)]">
                         Change Password
                     </h2>
-                    <p className="hidden sm:block text-xs text-zinc-400 mt-0.5">
+                    <p className="hidden sm:block text-xs text-[var(--text-muted)] mt-0.5">
                         Use a strong password with at least 8 characters.
                     </p>
                 </div>
             </div>
 
             <div className="space-y-3 sm:space-y-4">
-                <div className="space-y-1.5">
-                    <label
-                        htmlFor="password-current"
-                        className="block text-xs font-medium text-zinc-300"
-                    >
-                        Current Password
-                    </label>
-                    <input
+                <FormField
+                    id="password-current"
+                    label="Current Password"
+                    error={passwordForm.errors.current_password}
+                >
+                    <PasswordInput
                         id="password-current"
-                        type="password"
+                        name="current_password"
                         required
                         autoComplete="current-password"
+                        showLeadingIcon={false}
+                        className="py-2 sm:py-2.5"
                         value={passwordForm.data.current_password}
                         onChange={(e) =>
                             passwordForm.setData(
@@ -39,63 +41,48 @@ export default function UpdatePasswordForm({ passwordForm, onSubmit }) {
                             )
                         }
                         placeholder="Enter current password"
-                        aria-invalid={Boolean(
+                        hasError={Boolean(
                             passwordForm.errors.current_password
                         )}
-                        className="admin-input w-full text-sm px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg border outline-none transition-colors"
                     />
-                    {passwordForm.errors.current_password && (
-                        <p className="text-xs text-red-400">
-                            {passwordForm.errors.current_password}
-                        </p>
-                    )}
-                </div>
+                </FormField>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4">
-                    <div className="space-y-1.5">
-                        <label
-                            htmlFor="password-new"
-                            className="block text-xs font-medium text-zinc-300"
-                        >
-                            New Password
-                        </label>
-                        <input
+                    <FormField
+                        id="password-new"
+                        label="New Password"
+                        error={passwordForm.errors.password}
+                    >
+                        <PasswordInput
                             id="password-new"
-                            type="password"
+                            name="password"
                             required
                             minLength={8}
                             autoComplete="new-password"
+                            showLeadingIcon={false}
+                            className="py-2 sm:py-2.5"
                             value={passwordForm.data.password}
                             onChange={(e) =>
-                                passwordForm.setData(
-                                    "password",
-                                    e.target.value
-                                )
+                                passwordForm.setData("password", e.target.value)
                             }
                             placeholder="Min. 8 characters"
-                            aria-invalid={Boolean(passwordForm.errors.password)}
-                            className="admin-input w-full text-sm px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg border outline-none transition-colors"
+                            hasError={Boolean(passwordForm.errors.password)}
                         />
-                        {passwordForm.errors.password && (
-                            <p className="text-xs text-red-400">
-                                {passwordForm.errors.password}
-                            </p>
-                        )}
-                    </div>
+                    </FormField>
 
-                    <div className="space-y-1.5">
-                        <label
-                            htmlFor="password-confirm"
-                            className="block text-xs font-medium text-zinc-300"
-                        >
-                            Confirm New Password
-                        </label>
-                        <input
+                    <FormField
+                        id="password-confirm"
+                        label="Confirm New Password"
+                        error={passwordForm.errors.password_confirmation}
+                    >
+                        <PasswordInput
                             id="password-confirm"
-                            type="password"
+                            name="password_confirmation"
                             required
                             minLength={8}
                             autoComplete="new-password"
+                            showLeadingIcon={false}
+                            className="py-2 sm:py-2.5"
                             value={passwordForm.data.password_confirmation}
                             onChange={(e) =>
                                 passwordForm.setData(
@@ -104,17 +91,11 @@ export default function UpdatePasswordForm({ passwordForm, onSubmit }) {
                                 )
                             }
                             placeholder="Repeat new password"
-                            aria-invalid={Boolean(
+                            hasError={Boolean(
                                 passwordForm.errors.password_confirmation
                             )}
-                            className="admin-input w-full text-sm px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-lg border outline-none transition-colors"
                         />
-                        {passwordForm.errors.password_confirmation && (
-                            <p className="text-xs text-red-400">
-                                {passwordForm.errors.password_confirmation}
-                            </p>
-                        )}
-                    </div>
+                    </FormField>
                 </div>
             </div>
 

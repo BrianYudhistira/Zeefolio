@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -17,7 +19,7 @@ class LogController extends Controller
         $type = trim((string) $request->query('type', 'all'));
 
         $query = Log::query()
-            ->with('user:id,name,username,email,role')
+            ->with('user:id,name,username,email')
             ->latest('id');
 
         if ($module !== '' && $module !== 'all') {
